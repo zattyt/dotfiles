@@ -1009,9 +1009,25 @@ end
 
 -- ============================================================
 -- SECTION 10: OPTIONAL EXAMPLES / NEXT STEPS
--- kickstart.plugins.* examples
+-- CodeCompanion and kickstart.plugins.* examples
 -- ============================================================
 do
+  -- Optional AI with CodeCompanion (Neovim 0.12+ and curl).
+  -- To enable, change the opening --[[ below to ---[[ and restart Neovim.
+  -- This example uses OpenAI. Set OPENAI_API_KEY in the environment before
+  -- launching Neovim, then use :CodeCompanionChat or :CodeCompanion for inline edits.
+  -- Plenary and Treesitter are already loaded above.
+  --[[
+  vim.pack.add { { src = gh 'olimorris/codecompanion.nvim', version = vim.version.range '^19.0.0' } }
+  require('codecompanion').setup {
+    interactions = {
+      chat = { adapter = 'openai' },
+      inline = { adapter = 'openai' },
+      cmd = { adapter = 'openai' },
+    },
+  }
+  --]]
+
   -- The following comments only work if you have downloaded the kickstart repo, not just copy pasted the
   -- init.lua. If you want these files, they are in the repository, so you can just download them and
   -- place them in the correct locations.
