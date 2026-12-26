@@ -57,12 +57,22 @@ def mapping(mac):
     for a,b in pairs():
         if a.parts[len(M.parts)] in ('yazi','lazygit','bat','btop','dust','tealdeer'):
             yield str(a.relative_to(M/a.parts[len(M.parts)])),a
+def linked(dest,src):
+    # A Stowed Mac directory links the shared Lua files individually.
+    if not src.exists() or not dest.exists():return False
+    if dest.resolve()==src.resolve():return True
+    if src!=NV or dest.name!='nvim' or dest.resolve()!=(M/'nvim/.config/nvim').resolve():return False
+    for name in ('init.lua','lua/integrations/ai99.lua'):
+        if not (NV/name).is_file() or (dest/name).resolve()!=(NV/name).resolve():return False
+    lock='nvim-pack-lock.json'
+    return (dest/lock).is_file() and (NV/lock).is_file() and (dest/lock).read_bytes()==(NV/lock).read_bytes()
+
 def links(mac,home,apply):
     todo=[];blocked=[]
     for rel,src in mapping(mac):
         dest=home/rel
         if not src.exists():sys.exit('Missing source '+str(src))
-        if dest.resolve()==src.resolve():continue
+        if linked(dest,src):continue
         if dest.exists() or dest.is_symlink() or any(p.is_symlink() or (p.exists() and not p.is_dir()) for p in dest.parents if p!=home and home in p.parents):
             blocked.append(rel);continue
         todo.append((dest,src))
@@ -132,7 +142,7 @@ def main():
     if a.action=='install' and missing:sys.exit('Install missing tools first')
     if a.action=='doctor':
         for rel,s in mapping(mac):
-            if (HOME/rel).resolve()!=s.resolve():print('Check path',rel)
+            if not linked(HOME/rel,s):print('Check path',rel)
         return
     links(mac,HOME,a.action=='install')
 if __name__=='__main__':main()

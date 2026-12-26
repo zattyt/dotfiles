@@ -8,6 +8,28 @@ class WorkstationTests(unittest.TestCase):
     def test_shared_files(self):
         w.parity()
 
+    def test_stowed_mac_nvim(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            nv=root/'shared'
+            mac=root/'mac/nvim/.config/nvim'
+            dest=root/'nvim'
+            dest.symlink_to(mac)
+            for folder in (nv,mac):
+                (folder/'lua/integrations').mkdir(parents=True)
+                (folder/'nvim-pack-lock.json').write_text('{}')
+            for name in ('init.lua','lua/integrations/ai99.lua'):
+                (nv/name).touch()
+                (mac/name).symlink_to(nv/name)
+            with patch.object(w,'NV',nv), patch.object(w,'M',root/'mac'):
+                self.assertTrue(w.linked(dest,nv))
+                (mac/'nvim-pack-lock.json').write_text('changed')
+                self.assertFalse(w.linked(dest,nv))
+                (mac/'nvim-pack-lock.json').write_text('{}')
+                (mac/'init.lua').unlink()
+                (mac/'init.lua').touch()
+                self.assertFalse(w.linked(dest,nv))
+
     def test_sandbox(self):
         for mac in (True, False):
             with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):

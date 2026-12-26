@@ -1,6 +1,6 @@
 # Personal workstation profiles
 
-The combined baseline is zattyt/dotfiles at 1c382d8ff6bb. Use workstation for changes to both profiles. The cachy-workstation branch is retained as a migration reference. Use separate checkouts per machine. No work RHEL profile is included.
+The combined baseline is zattyt/dotfiles at 1c382d8ff6bb. Use workstation for changes to both profiles. The retired cachy-workstation tip is preserved at 4f5995a02202. Use separate checkouts per machine. No work RHEL profile is included.
 
 ## Existing machines
 
