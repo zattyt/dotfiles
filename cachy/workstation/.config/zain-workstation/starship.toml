@@ -1,0 +1,94 @@
+# Carbonfox, two lines. tmux owns session, window and clock.
+add_newline = false
+palette = 'carbonfox'
+format = '$username$hostname$kubernetes$directory$git_branch$git_commit$git_state$git_status$python$golang$rust$nodejs$swift$jobs$cmd_duration$status$line_break$character'
+continuation_prompt = '[❯❯](blue) '
+
+[palettes.carbonfox]
+blue = '#78a9ff'
+lavender = '#be95ff'
+cyan = '#3ddbd9'
+green = '#42be65'
+pink = '#ff7eb6'
+amber = '#f1c21b'
+orange = '#ff832b'
+silver = '#b6bcc6'
+
+[username]
+show_always = false
+style_user = 'silver'
+style_root = 'bold pink'
+format = '[$user]($style) '
+
+[hostname]
+ssh_only = true
+format = '[$hostname](cyan) '
+
+[directory]
+format = '[$path](blue)[$read_only](pink) '
+read_only = ' '
+truncation_length = 3
+truncate_to_repo = true
+
+[git_branch]
+only_attached = true
+format = '[ $branch](lavender) '
+truncation_length = 28
+
+[git_commit]
+only_detached = true
+format = '[$hash](lavender) '
+
+[git_state]
+format = '[$state( $progress_current/$progress_total)](bold pink) '
+
+[git_status]
+format = '($all_status$ahead_behind )'
+conflicted = '[=${count}](bold pink)'
+modified = '[!${count}](amber)'
+staged = '[+${count}](green)'
+untracked = '[?${count}](cyan)'
+deleted = '[-${count}](pink)'
+renamed = '[»${count}](blue)'
+stashed = '[\$${count}](lavender)'
+ahead = '[↑${count}](green)'
+behind = '[↓${count}](amber)'
+diverged = '[↑${ahead_count}](green)[↓${behind_count}](amber)'
+
+[python]
+format = '[ ${version}( \($virtualenv\))](cyan) '
+
+[golang]
+format = '[ $version](cyan) '
+
+[rust]
+format = '[ $version](cyan) '
+
+[nodejs]
+format = '[ $version](cyan) '
+
+[swift]
+format = '[ $version](cyan) '
+
+[kubernetes]
+disabled = false
+detect_env_vars = ['SHOW_KUBE_CONTEXT']
+detect_files = ['kustomization.yaml', 'kustomization.yml', 'Chart.yaml']
+detect_folders = ['k8s', 'kubernetes']
+format = '[󱃾 $context(/$namespace)](orange) '
+
+[jobs]
+format = '[jobs $number](lavender) '
+number_threshold = 1
+
+[cmd_duration]
+min_time = 3000
+format = '[$duration](silver) '
+
+[status]
+disabled = false
+format = '[exit $status](pink) '
+
+[character]
+success_symbol = '[❯](green)'
+error_symbol = '[❯](pink)'

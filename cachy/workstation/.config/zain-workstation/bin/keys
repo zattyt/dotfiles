@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""Search personal workstation shortcuts. No selected command is executed."""
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+rows = [["CodeDiff", "Space c b", "Accept both in an upper pane"],
+    ["CodeDiff", "Space c o", "Accept current in an upper pane"],
+    ["CodeDiff", "Space c t", "Accept incoming in an upper pane"],
+    ["CodeDiff", "[ x", "Previous conflict"],
+    ["CodeDiff", "] x", "Next conflict"],
+    ["Git", "Space h D", "git Diff against last commit"],
+    ["Git", "Space h Q", "git hunk Quickfix list (all files in repo)"],
+    ["Git", "Space h R", "git Reset buffer"],
+    ["Git", "Space h S", "git Stage buffer"],
+    ["Git", "Space h b", "git blame line"],
+    ["Git", "Space h d", "git diff against index"],
+    ["Git", "Space h i", "git preview hunk inline"],
+    ["Git", "Space h p", "git preview hunk"],
+    ["Git", "Space h q", "git hunk quickfix list (all changes in this file)"],
+    ["Git", "Space h r", "git reset hunk"],
+    ["Git", "Space h s", "git stage hunk"],
+    ["Git", "Space t b", "Toggle git show blame line"],
+    ["Git", "Space t w", "Toggle git intra-line word diff"],
+    ["Git", "[ c", "Jump to previous git change"],
+    ["Git", "] c", "Jump to next git change"],
+    ["LSP", "K", "Hover documentation"],
+    ["LSP", "Space t h", "LSP: Toggle Inlay Hints"],
+    ["LSP", "g O", "Open Document Symbols"],
+    ["LSP", "g W", "Open Workspace Symbols"],
+    ["LSP", "g r D", "LSP: Goto Declaration"],
+    ["LSP", "g r a", "LSP: Goto Code Action"],
+    ["LSP", "g r d", "Goto Definition"],
+    ["LSP", "g r i", "Goto Implementation"],
+    ["LSP", "g r n", "LSP: Rename"],
+    ["LSP", "g r r", "Goto References"],
+    ["LSP", "g r t", "Goto Type Definition"],
+    ["LSP", "g r x", "Run code lens"],
+    ["Neovim", "Space /", "/ Fuzzily search in current buffer"],
+    ["Neovim", "Space Q", "Project quickfix list"],
+    ["Neovim", "Space Space", "Find open buffers"],
+    ["Neovim", "Space b P", "Replace buffer with clipboard (confirm)"],
+    ["Neovim", "Space b R", "Rename current file on disk"],
+    ["Neovim", "Space b Y", "Yank entire buffer to clipboard"],
+    ["Neovim", "Space b d", "Delete buffer and keep splits"],
+    ["Neovim", "Space b e", "Explore files with netrw"],
+    ["Neovim", "Space b n", "Next buffer"],
+    ["Neovim", "Space b p", "Previous buffer"],
+    ["Neovim", "Space b s", "Save changed buffer"],
+    ["Neovim", "Space d d", "DevDocs for symbol or selection"],
+    ["Neovim", "Space d g", "Search note text"],
+    ["Neovim", "Space d n", "Find Obsidian notes"],
+    ["Neovim", "Space d s", "Search DevDocs · try cpp vector"],
+    ["Neovim", "Space e", "Toggle netrw explorer (old Vim shortcut)"],
+    ["Neovim", "Space f", "Format buffer manually"],
+    ["Neovim", "Space g b", "Git Branches"],
+    ["Neovim", "Space g c", "Git Commits"],
+    ["Neovim", "Space g m", "Resolve Git conflicts in CodeDiff"],
+    ["Neovim", "Space g s", "Git Status"],
+    ["Neovim", "Space p", "Engineering command palette"],
+    ["Neovim", "Space q", "Window diagnostics (location list)"],
+    ["Neovim", "Space r r", "Browse Registers"],
+    ["Neovim", "Space s .", "Search Recent Files (\".\" for repeat)"],
+    ["Neovim", "Space s /", "Search / in Open Files"],
+    ["Neovim", "Space s F", "Search files including hidden files"],
+    ["Neovim", "Space s c", "Search Commands"],
+    ["Neovim", "Space s d", "Search Diagnostics"],
+    ["Neovim", "Space s f", "Search Files"],
+    ["Neovim", "Space s g", "Search by Grep"],
+    ["Neovim", "Space s h", "Search Help"],
+    ["Neovim", "Space s k", "Search Keymaps"],
+    ["Neovim", "Space s n", "Search Neovim files"],
+    ["Neovim", "Space s r", "Search Resume"],
+    ["Neovim", "Space s s", "Search Select Telescope"],
+    ["Neovim", "Space s w", "Search current Word"],
+    ["Neovim", "Space t c", "Toggle hex colors in this buffer"],
+    ["Neovim", "Space t d", "Toggle inline diagnostics"],
+    ["Neovim", "Space t m", "Toggle Markdown rendering here"],
+    ["Neovim", "Space t r", "Toggle relative numbers"],
+    ["Neovim", "Space t x", "Toggle code context"],
+    ["Neovim", "Space w =", "Equalize window sizes"],
+    ["Neovim", "Space w h", "Focus left window"],
+    ["Neovim", "Space w j", "Focus lower window"],
+    ["Neovim", "Space w k", "Focus upper window"],
+    ["Neovim", "Space w l", "Focus right window"],
+    ["Neovim", "Space w m", "Toggle Maximize/restore window"],
+    ["Neovim", "Space w q", "Quit/close current window"],
+    ["Neovim", "Space w s", "Split horizontally"],
+    ["Neovim", "Space w t", "New Tab"],
+    ["Neovim", "Space w v", "Split Vertically"],
+    ["Neovim", "Space w w", "Cycle Windows"],
+    ["Shell", "git dft", "View unstaged changes with Difftastic"],
+    ["Shell", "j4", "Format JSON"],
+    ["Shell", "kprompt", "Toggle forced cluster indicator"],
+    ["Shell", "ll", "List details and Git status"],
+    ["Shell", "lt", "List two directory levels"],
+    ["Shell", "play cpp", "Start a C++ exercise"],
+    ["Shell", "qf", "Search text and open match"],
+    ["Shell", "ts .", "Open project session"],
+    ["Shell", "ws practice", "Resume practice layout inside tmux"],
+    ["Shell", "y", "Browse in Yazi · q follows directory"],
+    ["Shell", "y4", "Render YAML as JSON"],
+    ["Shell", "z", "Jump by directory name"],
+    ["Shell", "zi", "Pick a frequent directory"],
+    ["Tasks", "Space m .", "Repeat project action"],
+    ["Tasks", "Space m B", "Edit and run build"],
+    ["Tasks", "Space m F", "Run file with arguments"],
+    ["Tasks", "Space m R", "Edit and run project command"],
+    ["Tasks", "Space m b", "Build project"],
+    ["Tasks", "Space m f", "Run current file"],
+    ["Tasks", "Space m l", "List background tasks"],
+    ["Tasks", "Space m r", "Run project"],
+    ["Tasks", "Space m s", "Check shell script without running"],
+    ["Tasks", "Space m x", "Stop active project task"],
+    ["Tests", "Space m T", "Edit and run test"],
+    ["Tests", "Space m X", "Stop focused test"],
+    ["Tests", "Space m a", "Test all in file"],
+    ["Tests", "Space m n", "Test nearest"],
+    ["Tests", "Space m o", "Show test output · Space w q closes it"],
+    ["Tests", "Space m t", "Test project"],
+    ["Tests", "Space m u", "Toggle test summary"],
+    ["Visual", "Space d d", "DevDocs for symbol or selection"],
+    ["Visual", "Space f", "Format selection"],
+    ["Visual", "Space h r", "git reset hunk"],
+    ["Visual", "Space h s", "git stage hunk"],
+    ["Visual", "Space s w", "Search current Word"],
+    ["Visual", "g r a", "LSP: Goto Code Action"],
+    ["Visual", "i h", "text object inside hunk"],
+    ["Zsh", "Ctrl+R", "Search command history"],
+    ["Zsh", "Ctrl+T", "Insert file path"],
+    ["Zsh", "Ctrl+X Ctrl+E", "Edit command in editor"],
+    ["Zsh", "Ctrl+X p", "Insert navi recipe for review"],
+    ["Zsh", "Esc c", "Jump to directory"],
+    ["tmux", "Alt+Arrow", "Focus adjacent pane"],
+    ["tmux", "Ctrl+B \"", "Split top and bottom"],
+    ["tmux", "Ctrl+B %", "Split left and right"],
+    ["tmux", "Ctrl+B G", "Lazygit in repository · q exits"],
+    ["tmux", "Ctrl+B S", "Pick project with sesh · Esc cancels"],
+    ["tmux", "Ctrl+B W", "Choose focus, practice, review or homelab"],
+    ["tmux", "Ctrl+B Y", "Yazi · q exits"],
+    ["tmux", "Ctrl+B [", "Copy mode · v selects then y copies to Wayland"],
+    ["tmux", "Ctrl+B b", "btop · q exits"],
+    ["tmux", "Ctrl+B c", "New window in current directory"],
+    ["tmux", "Ctrl+B d", "Detach from session"],
+    ["tmux", "Ctrl+B m", "Zoom or restore pane"],
+    ["tmux", "Ctrl+B u", "Scratch shell · Ctrl+D exits"]]
+
+rows.extend([['Docs', 'tldr rg', 'Show ripgrep examples after tldr --update'], ['Docs', 'rga -i pending .', 'Search local documents and text'], ['Docs', 'keys --web', 'Open the offline shortcut guide'], ['Docs', 'man rg', 'Read the local manual'], ['Disk', 'dust -d 2 .', 'Inspect two levels of disk usage'], ['Data', "j4 '.items' pods.json", 'JSON in four spaces'], ['Data', "y4 '.items' pods.yaml", 'YAML as four-space JSON with go-yq'], ['Infra', 'kprompt on', 'Show the sample Kubernetes context in Starship'], ['Infra', 'kprompt off', 'Restore project detection'], ['Infra', 'kubectl config current-context', 'Check context before cluster operations'], ['Infra', 'k9s --readonly', 'Explore a connected cluster outside this preview'], ['Infra', 'podman ps', 'List local running containers'], ['Tests', 'watch-tests cpp', 'Watch C6 C++ exercises and rebuild before CTest'], ['Tests', 'watch-tests python', 'Watch C6 Python exercises with uv and pytest'], ['Shell', 'c6lab', 'Go to your C6 practice projects'], ['Shell', 'c7lab', 'Go to sample JSON and YAML']])
+rows = [[a,k,d.replace('C6 ', '').replace('sample Kubernetes','current Kubernetes').replace(' outside this preview','')] for a,k,d in rows if k not in ('c6lab','c7lab')]
+page = """<!doctype html><html lang=en><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Workstation shortcuts</title>
+<style>
+*{box-sizing:border-box}body{background:#161616;color:#f2f4f8;font:16px/1.55 system-ui;margin:0 auto;padding:4vw;max-width:1080px}
+header{position:sticky;top:0;background:#161616;padding:12px 0}
+small,output{color:#3ddbd9}h1{margin:.2em 0;font-size:clamp(24px,5vw,42px);letter-spacing:-.04em}
+section{display:flex;gap:8px;flex-wrap:wrap}input,select,kbd{color:#f2f4f8;background:#262626;border:1px solid #525252;border-radius:6px;padding:10px;font:inherit}
+input{flex:1;min-width:160px}kbd{font:15px 'GoMono Nerd Font Mono',monospace;color:#aacaff;padding:4px 7px;justify-self:start}
+p{color:#c6c6c6}article{display:grid;grid-template-columns:16% 31% 1fr;gap:8px;align-items:center;border-top:1px solid #393939;padding:12px 0}
+@media(max-width:650px){article{grid-template-columns:1fr 2fr}span{grid-column:1/-1}}
+</style><header><small>CACHYOS / PERSONAL WORKSTATION</small><h1>Shortcut guide</h1>
+<section><input aria-label="Search" autofocus placeholder="Search keys or actions" type=search>
+<select aria-label="Scope"><option value="">All tools</option></select></section></header>
+<p>Press keys in sequence. Uppercase letters use Shift. Use / to search and Esc to clear.
+Neovim uses Normal mode unless marked Visual. LSP and Git depend on the buffer.</p>
+<output></output><main></main>
+<script>
+const rows=DATA_HERE;
+const q=document.querySelector('input'),s=document.querySelector('select'),m=document.querySelector('main');
+for(const a of new Set(rows.map(r=>r[0])))s.add(new Option(a,a));
+function show(){
+ const t=q.value.trim(), words=t.toLowerCase().split(/ +/);
+ let hits=rows.filter(r=>(!s.value||s.value===r[0])&&words.every(w=>r.join(' ').toLowerCase().includes(w)));
+ if(hits.some(r=>r[1]===t))hits=hits.filter(r=>r[1]===t);
+ m.replaceChildren();
+ for(const row of hits){
+ const a=document.createElement('article');
+ ['small','kbd','span'].forEach((tag,i)=>{const e=document.createElement(tag);e.textContent=row[i];a.append(e)});
+ m.append(a)}
+ document.querySelector('output').textContent=hits.length+' shortcuts';
+}
+q.oninput=s.onchange=show;
+document.onkeydown=e=>{if(e.key==='Escape'){q.value=s.value='';show();q.focus()}
+if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus()}};
+show()</script></html>"""
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--web', action='store_true', help='Open offline browser guide')
+    parser.add_argument('--all', action='store_true', help='Print without picker')
+    parser.add_argument('query', nargs='*')
+    args = parser.parse_args()
+    if args.web:
+        cache = Path(os.getenv('XDG_CACHE_HOME') or Path.home()/'.cache') / 'workstation'
+        cache.mkdir(parents=True, exist_ok=True)
+        target = cache / 'shortcuts.html'
+        with tempfile.NamedTemporaryFile('w', dir=cache, delete=False, encoding='utf8') as f:
+            f.write(page.replace('DATA_HERE', json.dumps(rows).replace('<', r'\u003c')))
+        os.replace(f.name, target)
+        return subprocess.call(['xdg-open', target])
+    query = ' '.join(args.query)
+    entries = [r for r in rows if r[1] == query] or [
+        r for r in rows if all(w in ' '.join(r).lower() for w in query.lower().split())]
+    if not entries:
+        print('No shortcuts found. Try keys --all.', file=sys.stderr)
+        return 1
+    data = '\n'.join(f'{a:10} {k:20} {d}' for a,k,d in entries)
+    if not query and not args.all and sys.stdin.isatty() and sys.stdout.isatty() and shutil.which('fzf'):
+        env = dict(os.environ, FZF_DEFAULT_OPTS='', FZF_DEFAULT_OPTS_FILE='/dev/null')
+        result = subprocess.run(['fzf','--height=16','--layout=reverse','--border=rounded',
+            '--prompt=Keys > ','--color=fg:#f2f4f8,bg:#161616,hl:#3ddbd9,pointer:#78a9ff'],
+            env=env,input=data,text=True,stdout=subprocess.PIPE)
+        if result.returncode in (1,130):
+            return 0
+        if result.returncode:
+            return result.returncode
+        data = result.stdout.rstrip()
+    print(data)
+    return 0
+
+if __name__ == '__main__':
+    sys.exit(main())

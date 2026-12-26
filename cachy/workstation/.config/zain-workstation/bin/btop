@@ -1,0 +1,3 @@
+#!/bin/sh
+export XDG_CONFIG_HOME="$WORKSTATION_HOME"
+exec /usr/bin/btop "$@"

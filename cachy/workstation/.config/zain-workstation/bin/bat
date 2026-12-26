@@ -1,0 +1,4 @@
+#!/bin/sh
+export XDG_CONFIG_HOME="$WORKSTATION_HOME"
+export XDG_CACHE_HOME="$HOME/.cache/zain-workstation"
+exec /usr/bin/bat "$@"

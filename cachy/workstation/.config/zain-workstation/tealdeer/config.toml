@@ -1,0 +1,14 @@
+[display]
+compact = true
+use_pager = false
+
+[style.command_name]
+foreground = "blue"
+bold = true
+
+[style.example_code]
+foreground = "cyan"
+
+[style.example_variable]
+foreground = "magenta"
+underline = true
