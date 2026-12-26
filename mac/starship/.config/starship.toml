@@ -1,98 +1,94 @@
-# Docs: https://starship.rs/config/
-# format = '$all'
+# Carbonfox, two lines. tmux owns session, window and clock.
+add_newline = false
+palette = 'carbonfox'
+format = '$username$hostname$kubernetes$directory$git_branch$git_commit$git_state$git_status$python$golang$rust$nodejs$swift$jobs$cmd_duration$status$line_break$character'
+continuation_prompt = '[❯❯](blue) '
 
-format = """
-$username\
-$hostname\
-$localip\
-$shlvl\
-$singularity\
-$kubernetes\
-$directory\
-$vcsh\
-$fossil_branch\
-$fossil_metrics\
-$git_branch\
-$git_commit\
-$git_state\
-$git_metrics\
-$git_status\
-$hg_branch\
-$hg_state\
-$pijul_channel\
-$docker_context\
-$package\
-$c\
-$cmake\
-$cobol\
-$daml\
-$dart\
-$deno\
-$dotnet\
-$elixir\
-$elm\
-$erlang\
-$fennel\
-$fortran\
-$gleam\
-$golang\
-$guix_shell\
-$haskell\
-$haxe\
-$helm\
-$java\
-$julia\
-$kotlin\
-$gradle\
-$lua\
-$nim\
-$nodejs\
-$ocaml\
-$opa\
-$perl\
-$php\
-$pulumi\
-$purescript\
-$python\
-$quarto\
-$raku\
-$rlang\
-$red\
-$ruby\
-$rust\
-$scala\
-$solidity\
-$swift\
-$terraform\
-$typst\
-$vlang\
-$vagrant\
-$zig\
-$buf\
-$nix_shell\
-$conda\
-$meson\
-$spack\
-$memory_usage\
-$aws\
-$gcloud\
-$openstack\
-$azure\
-$nats\
-$direnv\
-$env_var\
-$mise\
-$crystal\
-$custom\
-$sudo\
-$cmd_duration\
-$line_break\
-$jobs\
-$battery\
-$time\
-$status\
-$os\
-$container\
-$netns\
-$shell\
-$character"""
+[palettes.carbonfox]
+blue = '#78a9ff'
+lavender = '#be95ff'
+cyan = '#3ddbd9'
+green = '#42be65'
+pink = '#ff7eb6'
+amber = '#f1c21b'
+orange = '#ff832b'
+silver = '#b6bcc6'
+
+[username]
+show_always = false
+style_user = 'silver'
+style_root = 'bold pink'
+format = '[$user]($style) '
+
+[hostname]
+ssh_only = true
+format = '[$hostname](cyan) '
+
+[directory]
+format = '[$path](blue)[$read_only](pink) '
+read_only = ' '
+truncation_length = 3
+truncate_to_repo = true
+
+[git_branch]
+only_attached = true
+format = '[ $branch](lavender) '
+truncation_length = 28
+
+[git_commit]
+only_detached = true
+format = '[$hash](lavender) '
+
+[git_state]
+format = '[$state( $progress_current/$progress_total)](bold pink) '
+
+[git_status]
+format = '($all_status$ahead_behind )'
+conflicted = '[=${count}](bold pink)'
+modified = '[!${count}](amber)'
+staged = '[+${count}](green)'
+untracked = '[?${count}](cyan)'
+deleted = '[-${count}](pink)'
+renamed = '[»${count}](blue)'
+stashed = '[\$${count}](lavender)'
+ahead = '[↑${count}](green)'
+behind = '[↓${count}](amber)'
+diverged = '[↑${ahead_count}](green)[↓${behind_count}](amber)'
+
+[python]
+format = '[ ${version}( \($virtualenv\))](cyan) '
+
+[golang]
+format = '[ $version](cyan) '
+
+[rust]
+format = '[ $version](cyan) '
+
+[nodejs]
+format = '[ $version](cyan) '
+
+[swift]
+format = '[ $version](cyan) '
+
+[kubernetes]
+disabled = false
+detect_env_vars = ['SHOW_KUBE_CONTEXT']
+detect_files = ['kustomization.yaml', 'kustomization.yml', 'Chart.yaml']
+detect_folders = ['k8s', 'kubernetes']
+format = '[󱃾 $context(/$namespace)](orange) '
+
+[jobs]
+format = '[jobs $number](lavender) '
+number_threshold = 1
+
+[cmd_duration]
+min_time = 3000
+format = '[$duration](silver) '
+
+[status]
+disabled = false
+format = '[exit $status](pink) '
+
+[character]
+success_symbol = '[❯](green)'
+error_symbol = '[❯](pink)'

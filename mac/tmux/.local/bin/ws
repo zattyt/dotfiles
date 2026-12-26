@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Open or resume one optional layout per tmux session without rearranging other windows."""
+import argparse
+import os
+import subprocess
+import sys
+
+
+def tm(*args):
+    return subprocess.check_output(["tmux", *args], text=True).rstrip("\n")
+
+
+def open_layout(layout, pane):
+    sid, width, height, cwd = tm("display-message", "-p", "-t", pane,
+        "#{session_id}\t#{window_width}\t#{window_height}\t#{pane_current_path}").split("\t", 3)
+    windows = tm("list-windows", "-t", sid, "-F", "#{window_id}\t#{@ws_layout}\t#{window_name}")
+    for line in windows.splitlines():
+        wid, tag, name = line.split("\t", 2)
+        if tag == layout or (layout == "focus" and not tag and name == "nvim"):
+            tm("select-window", "-t", wid)
+            return
+    if layout in ("homelab", "review") and int(width) < 90:
+        tm("display-message", "Widen to 90 columns or choose Practice")
+        return
+    if layout in ("practice", "homelab") and int(height) < 12:
+        tm("display-message", "Increase window height to 12 rows")
+        return
+    cwd = cwd.replace("#", "##")
+    args = ["new-window", "-d", "-t", sid + ":", "-P", "-F", "#{window_id} #{pane_id}",
+            "-n", "nvim" if layout == "focus" else layout, "-c", cwd]
+    if layout != "homelab":
+        args.append("nvim; exec /bin/zsh -l")
+    wid, main = tm(*args).split()
+    if layout != "focus":
+        orientation, size = {"practice": ("-v", "30%"), "review": ("-h", "35%"),
+                             "homelab": ("-h", "40%")}[layout]
+        side = tm("split-window", "-d", orientation, "-l", size, "-t", main,
+                  "-P", "-F", "#{pane_id}", "-c", cwd)
+        if layout == "homelab":
+            tm("split-window", "-d", "-v", "-l", "50%", "-t", side, "-c", cwd)
+    tm("set-option", "-w", "-t", wid, "@ws_layout", layout)
+    tm("select-window", "-t", wid)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("layout", choices=["focus","practice","review","homelab"])
+    parser.add_argument("pane", nargs="?", default=os.getenv("TMUX_PANE"), help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    if not args.pane:
+        sys.exit("Open a tmux session first with ts .")
+    try:
+        open_layout(args.layout, args.pane)
+    except subprocess.CalledProcessError as error:
+        sys.exit(error.returncode)

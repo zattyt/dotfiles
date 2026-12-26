@@ -1,0 +1,42 @@
+{
+  "logo": {
+    "source": "$1      ▄█▀\n$1     ▀▀\n$2 ▄███▄████▄\n$3█████████▀\n$4█████████▄\n$6 ▀████████▀\n$5  ▀██▀ ▀██▀",
+    "type": "data",
+    "padding": {
+      "right": 3
+    },
+    "color": {
+      "1": "#78a9ff",
+      "2": "#3ddbd9",
+      "3": "#be95ff",
+      "4": "#ff7eb6",
+      "5": "#42be65",
+      "6": "#78a9ff"
+    }
+  },
+  "display": {
+    "color": {
+      "keys": "#3ddbd9",
+      "output": "#f2f4f8"
+    },
+    "key": {
+      "width": 11
+    }
+  },
+  "modules": [
+    "os",
+    "uptime",
+    "shell",
+    "terminal",
+    {
+      "type": "terminalfont",
+      "key": "Font"
+    },
+    "memory",
+    {
+      "type": "battery",
+      "key": "Battery",
+      "format": "{capacity} {status}"
+    }
+  ]
+}
