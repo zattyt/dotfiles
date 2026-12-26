@@ -1,6 +1,6 @@
 # Personal workstation profiles
 
-The combined baseline is zattyt/dotfiles at 1c382d8ff6bb. Keep both profiles on one branch once reviewed. Use separate checkouts per machine. No work RHEL profile is included.
+The combined baseline is zattyt/dotfiles at 1c382d8ff6bb. Use workstation for changes to both profiles. The cachy-workstation branch is retained as a migration reference. Use separate checkouts per machine. No work RHEL profile is included.
 
 ## Existing machines
 
@@ -16,24 +16,19 @@ Skip if already linked. If ~/.local/bin is a Stow-managed directory link, inspec
 
 1. Install Git and Python 3.10+ and check out the reviewed combined commit at its permanent path. On macOS install the command line developer tools and Homebrew. On CachyOS start with an existing Hyprland desktop.
 2. Run sh setup.sh mac plan or sh setup.sh cachy plan. Use sandbox to test fresh relative links in an empty temporary home. Plan reports every conflict and changes nothing.
-3. Use the doctor output to select missing tools. Suggested package lists below are starting points. Check availability on the target release. Do not mix Homebrew and pacman commands.
+3. Run sh setup.sh PROFILE deps to compare dependencies.json with local package records. Replace PROFILE with mac or cachy. The install-deps action shows the same plan and asks for INSTALL before invoking the native manager. The bootstrap never removes packages. For tools already installed outside the manager, use manual installation and doctor to avoid duplicates. Package versions follow the OS. New plugin installations are locked to five Git commits and Neovim uses its tracked lock file. These pins are a new baseline and may differ from your installed copies. Existing plugins are never reset.
 
 ### Apple silicon Mac
-
-    brew install git stow starship fastfetch neovim tmux sesh fzf fd ripgrep eza bat zoxide yazi lazygit git-delta difftastic btop dust navi tealdeer ripgrep-all jq yq uv cmake googletest watchexec shellcheck
-    brew install --cask ghostty font-go-mono-nerd-font
 
 Use the system Zsh. Check for existing Ghostty settings under Library/Application Support/com.mitchellh.ghostty and ~/.config/ghostty/config.ghostty before relying on the Mac config file. Confirm the effective font and theme in Ghostty. Ensure the editor uses the default nvim profile.
 
 ### CachyOS
 
-    sudo pacman -S --needed git stow base-devel zsh ghostty starship fastfetch neovim tmux fzf fd ripgrep eza bat zoxide yazi lazygit git-delta difftastic btop dust navi tealdeer ripgrep-all jq go-yq uv cmake gtest watchexec shellcheck wl-clipboard xdg-utils ttf-go-nerd
-
-Use the configured repositories on an updated system. Review any unavailable names locally. Install sesh separately if needed, previously sesh-bin. Preserve cachyos-zsh-config dependencies. No changes to login shell, Noctalia, Hyprland, Fish, system packages or desktop shortcuts are made by setup. The application profile expects /usr/bin/zsh. Check that Super+Return opens Ghostty separately. Ignore the generated themes/noctalia file locally if it appears in status.
+Use the configured repositories on an updated system. Review any unavailable names locally. Install sesh separately if needed, previously sesh-bin. Preserve cachyos-zsh-config dependencies. No changes to login shell, Noctalia, Hyprland, Fish or desktop shortcuts are made by setup. The application profile expects /usr/bin/zsh. Check that Super+Return opens Ghostty separately.
 
 ### Both
 
-4. Replace PROFILE with mac or cachy. Review the five plugin repositories in workstation.py. Run sh setup.sh PROFILE plugins to clone only missing Zinit repositories at their current default branches. No existing clones are updated. The bootstrap does not pin system tools or Zsh plugins.
+4. Replace PROFILE with mac or cachy. Review the five plugin repositories in workstation.py. Run sh setup.sh PROFILE plugins to clone only missing Zinit repositories at the recorded revisions. No existing clones are updated.
 5. Run sh setup.sh PROFILE plan and then sh setup.sh PROFILE install as a regular user. This explicit link installer handles selected files only. It does not run Stow or take over conflicting files. Use one link manager per destination. Save the plan to identify newly created links. To undo, unlink only entries from that plan after checking each target with readlink. Keep plugin caches and the checkout until verified.
 6. Open a new Zsh session. Run bat cache --build and tldr --update. For a new Mac only, check git config --global --get-all include.path and add the following once if missing.
 

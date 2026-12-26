@@ -1,6 +1,6 @@
 """Personal workstation profiles. Default to a non-mutating preview."""
 from pathlib import Path
-import argparse, os, platform, shutil, subprocess as sp, sys, tempfile
+import argparse, json, re, shlex, os, platform, shutil, subprocess as sp, sys, tempfile
 
 ROOT=Path(__file__).resolve().parent
 C=ROOT/'cachy/workstation'
@@ -8,8 +8,32 @@ W=C/'.config/zain-workstation'
 M=ROOT/'mac'
 NV=ROOT/'linux/nvim/.config/nvim'
 HOME=Path.home().resolve()
-TOOLS='git zsh starship ghostty fastfetch nvim tmux sesh fzf fd rg eza bat zoxide yazi lazygit delta difft btop dust navi tldr rga jq yq uv make cmake ctest c++ watchexec shellcheck'.split()
-PLUGINS='zdharma-continuum/zinit zsh-users/zsh-completions Aloxaf/fzf-tab zsh-users/zsh-autosuggestions zsh-users/zsh-syntax-highlighting'.split()
+DEPS=json.loads((ROOT/'dependencies.json').read_text())
+TOOLS=DEPS['commands'].split()
+PLUGINS=DEPS['plugins']
+def packages(mac, apply):
+    profile=DEPS['mac' if mac else 'cachy']
+    pending=[]
+    for group in (('brew','cask') if mac else ('pacman',)):
+        names=profile[group].split()
+        if mac:
+            query=['brew','list','--cask' if group=='cask' else '--formula','-1']
+            install=['brew','install',query[2]]
+        else:
+            query=['pacman','-Qq']
+            install=['sudo','pacman','-S','--needed']
+        present=set(sp.check_output(query,text=True).splitlines())
+        missing=[n for n in names if n not in present]
+        if missing:
+            cmd=install+missing
+            print(shlex.join(cmd))
+            pending.append(cmd)
+    if not pending:print('All managed packages present')
+    for name in profile.get('manual','').split():
+        if not shutil.which(name):print('Separate install required:',name)
+    print('Optional, excluded:',profile['optional'])
+    if pending and apply and input('Type INSTALL to run the listed commands: ')=='INSTALL':
+        for cmd in pending:sp.run(cmd,check=True)
 def pairs():
     for app,names in {'bat':'config themes/Carbonfox.tmTheme','btop':'btop.conf themes/Carbonfox.theme','dust':'config.toml','navi':'config.yaml','tealdeer':'config.toml','yazi':'theme.toml yazi.toml'}.items():
         for name in names.split():yield M/app/'.config'/app/name,W/app/name
@@ -60,19 +84,33 @@ def links(mac,home,apply):
         raise
 def plugins(mac,install):
     base=HOME/'.local/share'/('zinit' if mac else 'zain-workstation/zinit')
-    for repo in PLUGINS:
-        target=base/('zinit.git' if repo==PLUGINS[0] else 'plugins/'+repo.replace('/','---'))
-        if target.is_dir():
-            print('Existing',repo);continue
+    for repo,rev in sorted(PLUGINS.items()):
+        if not re.fullmatch(r'[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+',repo) or not re.fullmatch('[0-9a-f]{40}',rev):
+            sys.exit('Invalid plugin lock')
+        target=base/('zinit.git' if repo=='zdharma-continuum/zinit' else 'plugins/'+repo.replace('/','---'))
+        if target.is_symlink() or target.exists():
+            current=None
+            if (target/'.git').exists() and shutil.which('git'):
+                current=sp.run(['git','-C',target,'rev-parse','HEAD'],capture_output=True,text=True).stdout.strip()
+            print('Pinned' if current==rev else 'Preserved existing version',repo)
+            continue
         print('Missing',repo)
         if install:
-            if target.is_symlink() or target.exists():sys.exit('Preserving '+str(target))
             target.parent.mkdir(parents=True,exist_ok=True)
-            sp.run(['git','clone','--depth=1','https://github.com/'+repo+'.git',target],check=True)
+            with tempfile.TemporaryDirectory(dir=target.parent) as d:
+                checkout=Path(d)/'plugin'
+                sp.run(['git','init','-q',checkout],check=True)
+                cmd=['git','-C',checkout]
+                sp.run(cmd+['remote','add','origin','https://github.com/'+repo+'.git'],check=True)
+                sp.run(cmd+['fetch','--depth=1','origin',rev],check=True)
+                sp.run(cmd+['checkout','-q','--detach',rev],check=True)
+                if sp.check_output(cmd+['rev-parse','HEAD'],text=True).strip()!=rev:sys.exit('Unexpected plugin revision')
+                if target.exists() or target.is_symlink():sys.exit('Plugin appeared during fetch')
+                checkout.rename(target)
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('profile',choices=['mac','cachy'])
-    parser.add_argument('action',nargs='?',default='plan',choices=['plan','doctor','sandbox','install','plugins','parity'])
+    parser.add_argument('action',nargs='?',default='plan',choices=['plan','doctor','sandbox','install','plugins','parity','deps','install-deps'])
     a=parser.parse_args()
     mac=a.profile=='mac'
     parity()
@@ -83,11 +121,12 @@ def main():
             links(mac,home,True);links(mac,home,True)
             print('PASS temporary home')
         return
-    if a.action in ('plugins','install'):
+    if a.action in ('plugins','install','deps','install-deps'):
         if os.getuid()==0 or platform.system()!=('Darwin' if mac else 'Linux'):sys.exit('Use the intended OS as a normal user')
         if any(os.environ.get(k) and Path(os.environ[k])!=HOME/v for k,v in [('XDG_CONFIG_HOME','.config'),('XDG_DATA_HOME','.local/share'),('ZDOTDIR','')]):sys.exit('Custom home paths require review')
+    if a.action in ('deps','install-deps'):return packages(mac,a.action=='install-deps')
     if a.action=='plugins':return plugins(mac,True)
-    missing=[t for t in TOOLS+([] if mac else ['wl-copy','wl-paste','xdg-open']) if not shutil.which(t) and not (mac and t=='ghostty' and Path('/Applications/Ghostty.app').is_dir())]
+    missing=[t for t in TOOLS+([] if mac else ['wl-copy','wl-paste','xdg-open']) if (not shutil.which(t) or (not mac and t in ('bat','btop','dust','navi','tldr') and not os.access('/usr/bin/'+t,os.X_OK))) and not (mac and t=='ghostty' and Path('/Applications/Ghostty.app').is_dir())]
     print('Missing commands:',', '.join(missing) or 'none')
     plugins(mac,False)
     if a.action=='install' and missing:sys.exit('Install missing tools first')

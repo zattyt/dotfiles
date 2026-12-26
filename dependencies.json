@@ -1,0 +1,20 @@
+{
+  "mac": {
+    "brew": "git stow starship fastfetch neovim tmux sesh fzf fd ripgrep eza bat zoxide yazi lazygit git-delta difftastic btop dust navi tealdeer ripgrep-all jq yq uv cmake googletest watchexec shellcheck go",
+    "cask": "ghostty font-go-mono-nerd-font",
+    "optional": "kubernetes-cli k9s podman"
+  },
+  "cachy": {
+    "pacman": "git stow base-devel zsh ghostty starship fastfetch neovim tmux fzf fd ripgrep eza bat zoxide yazi lazygit git-delta difftastic btop dust navi tealdeer ripgrep-all jq go-yq uv cmake gtest watchexec shellcheck wl-clipboard xdg-utils ttf-go-nerd go",
+    "manual": "sesh",
+    "optional": "kubectl k9s podman"
+  },
+  "commands": "git zsh starship ghostty fastfetch nvim tmux sesh fzf fd rg eza bat zoxide yazi ya lazygit delta difft btop dust navi tldr rga jq yq uv make cmake ctest c++ watchexec shellcheck go",
+  "plugins": {
+    "zsh-users/zsh-completions": "bb0a038d1f15020cfe5236e6979cf917bb004791",
+    "zsh-users/zsh-syntax-highlighting": "018091c7374aaa1ff5dd352e9c180fbe3dcdab28",
+    "Aloxaf/fzf-tab": "24105b15714bfec37989ed5c5b6e60f572253019",
+    "zdharma-continuum/zinit": "2cfdb49d2acd74d5c1f7f57e69974d881784b5ec",
+    "zsh-users/zsh-autosuggestions": "85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5"
+}
+}
