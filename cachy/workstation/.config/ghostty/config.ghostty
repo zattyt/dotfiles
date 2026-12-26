@@ -32,3 +32,6 @@ clipboard-read = ask
 selection-clear-on-copy = true
 
 command = /usr/bin/zsh -i
+
+# Use local wallpaper colors when available.
+config-file = ?themes/noctalia
