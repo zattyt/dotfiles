@@ -63,10 +63,10 @@ if (( $+commands[fzf] )); then
         export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
         export FZF_ALT_C_COMMAND='fd --type d --color never --exclude .git --exclude node_modules --exclude build --exclude target'
     fi
-    export FZF_CTRL_T_OPTS="--height=15 --preview='bat --color=always --paging=never --line-range=:250 -- {}'"
-    export FZF_ALT_C_OPTS="--height=15 --preview='eza --all --color=always --icons=always -- {}'"
-    export FZF_CTRL_R_OPTS='--height=15 --no-preview'
-    export _ZO_FZF_OPTS="$FZF_DEFAULT_OPTS --height=15 --preview='eza --all --color=always --icons=always -- {2..}'"
+    export FZF_CTRL_T_OPTS="--height=12 --preview='bat --color=always --paging=never --line-range=:250 -- {}'"
+    export FZF_ALT_C_OPTS="--height=12 --preview='eza --all --color=always --icons=always -- {}'"
+    export FZF_CTRL_R_OPTS='--height=12 --no-preview'
+    export _ZO_FZF_OPTS="$FZF_DEFAULT_OPTS --height=12 --preview='eza --all --color=always --icons=always -- {2..}'"
     eval "$(fzf --zsh)"
 fi
 if (( $+commands[zoxide] )); then

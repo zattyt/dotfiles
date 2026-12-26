@@ -11,7 +11,7 @@ style:
     color: white
 finder:
   command: fzf
-  overrides: "--height=15 --border=rounded --layout=reverse --info=inline --preview-window=right,55%,<80(down,42%)"
-  overrides_var: "--height=15 --border=rounded --layout=reverse --info=inline"
+  overrides: "--height=12 --border=rounded --layout=reverse --info=inline --preview-window=right,55%,<80(down,42%)"
+  overrides_var: "--height=12 --border=rounded --layout=reverse --info=inline"
 client:
   tealdeer: true

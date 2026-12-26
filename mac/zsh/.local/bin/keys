@@ -150,6 +150,79 @@ rows = [["CodeDiff", "Space c b", "Accept both in an upper pane"],
     ["tmux", "Ctrl+B m", "Zoom or restore pane"],
     ["tmux", "Ctrl+B u", "Scratch shell · Ctrl+D exits"]]
 
+rows.extend([
+  [
+    "Docs",
+    "tldr rg",
+    "Show ripgrep examples after tldr --update"
+  ],
+  [
+    "Docs",
+    "rga -i pending .",
+    "Search local documents and text"
+  ],
+  [
+    "Docs",
+    "keys --web",
+    "Open the offline shortcut guide"
+  ],
+  [
+    "Docs",
+    "man rg",
+    "Read the local manual"
+  ],
+  [
+    "Disk",
+    "dust -d 2 .",
+    "Inspect two levels of disk usage"
+  ],
+  [
+    "Data",
+    "j4 '.items' pods.json",
+    "JSON in four spaces"
+  ],
+  [
+    "Data",
+    "y4 '.items' pods.yaml",
+    "YAML as four-space JSON with yq"
+  ],
+  [
+    "Infra",
+    "kprompt on",
+    "Show the current Kubernetes context in Starship"
+  ],
+  [
+    "Infra",
+    "kprompt off",
+    "Restore project detection"
+  ],
+  [
+    "Infra",
+    "kubectl config current-context",
+    "Check context before cluster operations"
+  ],
+  [
+    "Infra",
+    "k9s --readonly",
+    "Explore a connected cluster"
+  ],
+  [
+    "Infra",
+    "podman ps",
+    "List local running containers"
+  ],
+  [
+    "Tests",
+    "watch-tests cpp",
+    "Watch C++ exercises and rebuild before CTest"
+  ],
+  [
+    "Tests",
+    "watch-tests python",
+    "Watch Python exercises with uv and pytest"
+  ]
+])
+
 page = """<!doctype html><html lang=en><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
 <title>Workstation shortcuts</title>

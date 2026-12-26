@@ -63,7 +63,7 @@ def main():
     opt = parser.parse_args()
     command = shlex.quote(os.path.abspath(__file__))
     scan = command + (' --scan expanded ' if opt.all else ' --scan default ') + '{q}'
-    height = 25 if shutil.get_terminal_size().columns < 80 else 15
+    height = 25 if shutil.get_terminal_size().columns < 80 else 12
     result = subprocess.run(['fzf', '--ansi', '--disabled', '--no-multi', '--height', str(height),
         '--prompt', 'All files ❯ ' if opt.all else 'Grep ❯ ', '--query', ' '.join(opt.words),
         '--delimiter', '\t', '--with-nth', '3..', '--bind', 'start:reload:'+scan,
