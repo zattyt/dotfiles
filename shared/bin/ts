@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Choose a live tmux session or open a project from sesh's zoxide list."""
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import re
+import subprocess as sp
+import sys
+
+EDITOR_SHELL = "nvim; exec /bin/zsh -l" if sys.platform == "darwin" else "nvim; exec /usr/bin/zsh -i"
+
+
+def output(*args):
+    return sp.check_output(args, text=True).rstrip("\n")
+
+
+def sessions():
+    result = sp.run(["tmux", "list-sessions", "-F",
+                     "#{session_id}\t#{session_name}\t#{session_path}"],
+                    capture_output=True, text=True)
+    if result.returncode and not any(msg in result.stderr.lower() for msg in
+                                     ("no server running", "no such file", "no sessions")):
+        sys.exit(result.stderr.strip() or "Cannot list tmux sessions")
+    return [line.split("\t", 2) for line in result.stdout.splitlines() if line.count("\t") >= 2]
+
+
+def choose(live):
+    rows = [(f"  {name}", sid, folder) for sid, name, folder in live]
+    seen = {folder for _, _, folder in live}
+    for raw in [str(Path.cwd()), *output("sesh", "list", "-z").splitlines()]:
+        folder = Path(raw).expanduser()
+        if not folder.is_absolute() or not folder.is_dir():
+            continue
+        folder = str(folder.resolve())
+        if folder not in seen:
+            seen.add(folder)
+            rows.append(("  " + (Path(folder).name or "/"), "", folder))
+    rows = [r for r in rows if not re.search(r"[\x00-\x1f\x7f]", "".join(r))]
+    data = "".join(f"{i}\t{label}\t{folder}\n" for i, (label, _, folder) in enumerate(rows))
+    args = ["fzf", "--no-multi", "--no-sort", "--layout=reverse", "--delimiter=\t",
+            "--with-nth=2", "--prompt=sesh › ", "--bind=tab:down,btab:up",
+            "--preview=eza --color=always --icons=always --group-directories-first -1 -- {3}",
+            "--preview-window=right,52%,<80(down,42%)",
+            "--no-border" if os.getenv("TS_CLIENT") else "--border=rounded"]
+    pick = sp.run(args, input=data, stdout=sp.PIPE, text=True)
+    if pick.returncode in (1, 130):
+        return None, None
+    pick.check_returncode()
+    return rows[int(pick.stdout.split("\t")[0])][1:]
+
+
+def project(folder, live):
+    root = Path(folder).expanduser().resolve()
+    if not root.is_dir():
+        sys.exit(f"Missing directory: {root}")
+    if re.search(r"[\x00-\x1f\x7f]", str(root)):
+        sys.exit("Control characters in path")
+    for sid, _, existing in live:
+        if existing == str(root):
+            return sid
+    base = re.sub(r"[^\w-]+", "-", root.name).strip("-") or "project"
+    name = base
+    taken = {n for _, n, _ in live}
+    if name in taken:
+        name += "-" + hashlib.sha256(os.fsencode(root)).hexdigest()[:8]
+    if name in taken:
+        sys.exit("Session name in use")
+    cwd = str(root).replace("#", "##")
+    sid = output("tmux", "new-session", "-d", "-P", "-F", "#{session_id}",
+                 "-s", name, "-c", cwd, "-n", "nvim", EDITOR_SHELL)
+    sp.run(["tmux", "new-window", "-d", "-t", sid + ":", "-c", cwd, "-n", "shell"], check=True)
+    return sid
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", nargs="?")
+    args = parser.parse_args()
+    live = sessions()
+    sid, folder = (None, args.directory) if args.directory else choose(live)
+    if sid is None and folder is None:
+        return
+    if not sid:
+        sid = project(folder, live)
+    client = os.getenv("TS_CLIENT")
+    if client and not client.startswith("/dev/"):
+        client = None
+    if client or os.getenv("TMUX"):
+        cmd = ["switch-client"] + (["-c", client] if client else [])
+    else:
+        cmd = ["attach-session"]
+    os.execvp("tmux", ["tmux", *cmd, "-t", sid])
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, sp.CalledProcessError) as error:
+        sys.exit(str(error))

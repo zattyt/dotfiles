@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""Start in a trusted project root."""
+import sys,os
+from pathlib import Path
+if len(sys.argv)!=2 or sys.argv[1] not in ('cpp','python'):
+    sys.exit('Use watch-tests cpp or watch-tests python from a trusted project root')
+cpp=sys.argv[1]=='cpp'
+if cpp and not Path('build/CMakeCache.txt').is_file():sys.exit('Configure first with cmake -S . -B build')
+if not cpp and not Path('pyproject.toml').is_file():sys.exit('Start in a uv project')
+os.execvp('watchexec',['watchexec','--shell=none','--on-busy-update=queue','-e','cpp,hpp' if cpp else 'py',
+    '-i','build/**' if cpp else '.venv/**','--',sys.executable,str(Path(__file__).resolve().parent.parent/'run-tests.py'),sys.argv[1]])

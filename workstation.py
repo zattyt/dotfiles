@@ -6,6 +6,7 @@ ROOT=Path(__file__).resolve().parent
 C=ROOT/'cachy/workstation'
 W=C/'.config/zain-workstation'
 M=ROOT/'mac'
+SHARED=ROOT/'shared'
 NV=ROOT/'linux/nvim/.config/nvim'
 HOME=Path.home().resolve()
 DEPS=json.loads((ROOT/'dependencies.json').read_text())
@@ -39,13 +40,32 @@ def pairs():
         for name in names.split():yield M/app/'.config'/app/name,W/app/name
     for name,rel in [('starship.toml','starship/.config/starship.toml'),('workstation.inc','git/.config/git/workstation.inc'),('lazygit/config.yml','lazygit/Library/Application Support/lazygit/config.yml'),('cheats/workstation.cheat','navi/.local/share/navi/cheats/workstation.cheat')]:
         yield M/rel,W/name
-    for name in ['qf','play','watch-tests']:yield M/'zsh/.local/bin'/name,W/'bin'/name
+    for name in ['qf','play','watch-tests','keys']:yield M/'zsh/.local/bin'/name,W/'bin'/name
+    for name in ['ts','ws']:yield M/'tmux/.local/bin'/name,W/'bin'/name
+
+def sources():
+    for mac,cachy in pairs():
+        yield SHARED/cachy.relative_to(W),(mac,cachy)
+    yield SHARED/'run-tests.py',(W/'run-tests.py',)
+    yield SHARED/'nvim',(NV,M/'nvim/.config/nvim')
+
 def parity():
-    bad=[str(a.relative_to(ROOT)) for a,b in pairs() if a.read_bytes()!=b.read_bytes()]
+    bad=[]
+    for source,aliases in sources():
+        if source.resolve()!=source or not source.exists():
+            bad.append(str(source.relative_to(ROOT)))
+            continue
+        if source.parent==SHARED/'bin' and not os.access(source,os.X_OK):
+            bad.append('not executable '+source.name)
+        for alias in aliases:
+            if not alias.is_symlink() or os.readlink(alias)!=os.path.relpath(source,alias.parent):
+                bad.append(str(alias.relative_to(ROOT)))
+    for name in ('init.lua','lua/integrations/ai99.lua','nvim-pack-lock.json'):
+        if not (SHARED/'nvim'/name).is_file():bad.append(name)
     for root in (M/'zsh',C):
         if '--height=15' in (root/'.zshrc').read_text():bad.append(str(root))
     if bad:sys.exit('Review drift: '+', '.join(bad))
-    print('PASS',len(list(pairs())),'shared files and picker height guard')
+    print('PASS',sum(len(aliases) for _,aliases in sources()),'relative links, shared Neovim and picker height guard')
 def mapping(mac):
     if not mac:
         for name in ['.zshrc','.tmux.conf','.config/ghostty','.config/zain-workstation']:yield name,C/name
@@ -58,14 +78,7 @@ def mapping(mac):
         if a.parts[len(M.parts)] in ('yazi','lazygit','bat','btop','dust','tealdeer'):
             yield str(a.relative_to(M/a.parts[len(M.parts)])),a
 def linked(dest,src):
-    # A Stowed Mac directory links the shared Lua files individually.
-    if not src.exists() or not dest.exists():return False
-    if dest.resolve()==src.resolve():return True
-    if src!=NV or dest.name!='nvim' or dest.resolve()!=(M/'nvim/.config/nvim').resolve():return False
-    for name in ('init.lua','lua/integrations/ai99.lua'):
-        if not (NV/name).is_file() or (dest/name).resolve()!=(NV/name).resolve():return False
-    lock='nvim-pack-lock.json'
-    return (dest/lock).is_file() and (NV/lock).is_file() and (dest/lock).read_bytes()==(NV/lock).read_bytes()
+    return src.exists() and dest.exists() and dest.resolve()==src.resolve()
 
 def links(mac,home,apply):
     todo=[];blocked=[]

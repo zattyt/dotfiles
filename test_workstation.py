@@ -8,27 +8,28 @@ class WorkstationTests(unittest.TestCase):
     def test_shared_files(self):
         w.parity()
 
-    def test_stowed_mac_nvim(self):
+    def test_existing_neovim_links(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
-            nv=root/'shared'
-            mac=root/'mac/nvim/.config/nvim'
-            dest=root/'nvim'
-            dest.symlink_to(mac)
-            for folder in (nv,mac):
-                (folder/'lua/integrations').mkdir(parents=True)
-                (folder/'nvim-pack-lock.json').write_text('{}')
-            for name in ('init.lua','lua/integrations/ai99.lua'):
-                (nv/name).touch()
-                (mac/name).symlink_to(nv/name)
-            with patch.object(w,'NV',nv), patch.object(w,'M',root/'mac'):
-                self.assertTrue(w.linked(dest,nv))
-                (mac/'nvim-pack-lock.json').write_text('changed')
-                self.assertFalse(w.linked(dest,nv))
-                (mac/'nvim-pack-lock.json').write_text('{}')
-                (mac/'init.lua').unlink()
-                (mac/'init.lua').touch()
-                self.assertFalse(w.linked(dest,nv))
+            for profile in [w.NV,w.M/'nvim/.config/nvim']:
+                dest=root/'nvim'
+                dest.symlink_to(profile)
+                self.assertTrue(w.linked(dest,w.SHARED/'nvim'))
+                self.assertEqual((dest/'nvim-pack-lock.json').resolve(),w.SHARED/'nvim/nvim-pack-lock.json')
+                dest.unlink()
+
+    def test_shared_aliases(self):
+        for source,aliases in w.sources():
+            for alias in aliases:
+                self.assertTrue(alias.samefile(source))
+                self.assertFalse(alias.readlink().is_absolute())
+
+    def test_identical_copy_is_drift(self):
+        with tempfile.TemporaryDirectory() as d:
+            real=w.SHARED/'starship.toml'
+            copy=Path(d)/'starship.toml'
+            copy.write_bytes(real.read_bytes())
+            self.assertFalse(w.linked(copy,real))
 
     def test_sandbox(self):
         for mac in (True, False):

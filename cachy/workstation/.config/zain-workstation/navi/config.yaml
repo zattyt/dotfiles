@@ -1,17 +1,1 @@
-style:
-  tag:
-    color: cyan
-    min_width: 12
-    width_percentage: 18
-  comment:
-    color: blue
-    min_width: 26
-    width_percentage: 37
-  snippet:
-    color: white
-finder:
-  command: fzf
-  overrides: "--height=12 --border=rounded --layout=reverse --info=inline --preview-window=right,55%,<80(down,42%)"
-  overrides_var: "--height=12 --border=rounded --layout=reverse --info=inline"
-client:
-  tealdeer: true
+../../../../../shared/navi/config.yaml

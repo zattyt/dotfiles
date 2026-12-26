@@ -37,6 +37,18 @@ Use the configured repositories on an updated system. Review any unavailable nam
 7. Launch nvim with network access for the first plugin installation. Use a Neovim build with vim.pack, the supplied lockfile and :checkhealth. CachyOS uses NVIM_APPNAME=workstation-nvim and creates fresh data in its normal location. Its historical preview data link and rollback journals are not required. Check language servers and parsers separately. Project virtual environments, Kubernetes access, personal Git identity and AI providers are outside this setup.
 8. Run sh setup.sh PROFILE doctor and verify git config --get core.pager, bat --list-themes, keys watch-tests, and tmux. From a configured CMake project run watch-tests cpp. From a uv project with pytest run watch-tests python.
 
-## Maintenance
+## Editing shared settings
 
-Run sh setup.sh mac parity after changing a shared config. It compares 16 pairs, including the linked watcher. Existing duplicated configs stay in their current locations to preserve working links. The check does not compare every keybinding or rendered color. Neovim uses linux/nvim/.config/nvim on both systems. Keep pbcopy on Mac, wl-copy on CachyOS, and platform-specific browser launchers and cache paths. Do not stage generated wallpaper colors or personal state.
+Edit the real files under `shared/` and stage those paths. Mac and CachyOS profile paths use relative links so existing home directory links keep working. Close Neovim before the first pull. Preserve any local changes, ignored or untracked files in the two old Neovim directories before switching. Both paths become directory links so atomic updates to the lockfile land in the shared directory.
+
+| Edit here | Used by |
+| --- | --- |
+| `shared/nvim/` | Both editor profiles, including vim.pack lockfile and optional AI module |
+| `shared/starship.toml`, `shared/workstation.inc` | Prompt and Git include |
+| `shared/{bat,btop,dust,lazygit,navi,tealdeer,yazi}/` | CLI settings and themes |
+| `shared/cheats/` | Navi recipes |
+| `shared/bin/`, `shared/run-tests.py` | keys, play, qf, ts, ws and watch-tests |
+
+After editing, run `sh setup.sh mac parity` or `sh setup.sh cachy parity` and `python3 -B -m unittest test_workstation`. Check `git status --short` before committing. A profile file that replaced a symlink will fail parity even when the content matches. Preserve your edits and reconcile the shared file first. After pushing, pull with `git pull --ff-only` on the other machine and reload the affected applications.
+
+Keep Zsh startup, tmux, clipboard, Ghostty, Fastfetch, Hyprland and Linux wrapper scripts platform-specific. Never stage generated wallpaper colors or machine-local state. Do not Stow the shared directory itself.
