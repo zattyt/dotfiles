@@ -1,12 +1,12 @@
 # Personal workstation profiles
 
-The combined baseline is zattyt/dotfiles at 1c382d8ff6bb. Use workstation for changes to both profiles. The retired cachy-workstation tip is preserved at 4f5995a02202. Use separate checkouts per machine. No work RHEL profile is included.
+Use the `main` branch of [zattyt/dotfiles](https://github.com/zattyt/dotfiles) in a permanent ~/dotfiles checkout on each personal machine. No work RHEL profile is included.
 
 ## Existing machines
 
 Run sh setup.sh mac doctor or sh setup.sh cachy doctor in the checkout you actually use. A second worktree has different absolute paths and is only suitable for sandbox tests. Doctor reports missing tools and links without failing on alternate installations. A Stow directory link that resolves to the same source counts as installed. Keep existing Stow ownership. Do not run wildcard Stow, adopt files or move live links to a temporary worktree.
 
-The patch affects live symlinked files only once merged into the checkout they point to. The Mac watcher uses a relative link into the combined checkout. For existing Mac setups where ~/.local/bin is a real directory and watch-tests is missing, link just that file from the permanent repository root with
+Pulling changes into the permanent checkout updates linked files. Reload affected applications. The Mac watcher uses a relative link into the combined checkout. For existing Mac setups where ~/.local/bin is a real directory and watch-tests is missing, link just that file from the permanent repository root with
 
     ln -s "$PWD/mac/zsh/.local/bin/watch-tests" "$HOME/.local/bin/watch-tests"
 
@@ -14,7 +14,7 @@ Skip if already linked. If ~/.local/bin is a Stow-managed directory link, inspec
 
 ## Fresh personal install
 
-1. Install Git and Python 3.10+ and check out the reviewed combined commit at its permanent path. On macOS install the command line developer tools and Homebrew. On CachyOS start with an existing Hyprland desktop.
+1. Install Git and Python 3.10+ and clone main into ~/dotfiles. On macOS install the command line developer tools and Homebrew. On CachyOS start with an existing Hyprland desktop.
 2. Run sh setup.sh mac plan or sh setup.sh cachy plan. Use sandbox to test fresh relative links in an empty temporary home. Plan reports every conflict and changes nothing.
 3. Run sh setup.sh PROFILE deps to compare dependencies.json with local package records. Replace PROFILE with mac or cachy. The install-deps action shows the same plan and asks for INSTALL before invoking the native manager. The bootstrap never removes packages. For tools already installed outside the manager, use manual installation and doctor to avoid duplicates. Package versions follow the OS. New plugin installations are locked to five Git commits and Neovim uses its tracked lock file. These pins are a new baseline and may differ from your installed copies. Existing plugins are never reset.
 

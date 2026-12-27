@@ -1,51 +1,30 @@
-# Dotfiles
+# Personal dotfiles
 
-A collection of configuration files for my development environment, managed using [GNU Stow](https://www.gnu.org/software/stow/).
+macOS and CachyOS use the same `main` branch at `~/dotfiles`. The [workstation guide](WORKSTATION.md) covers dependencies, first install, existing Stow links and rollback.
 
-## Prerequisites
+## Check a machine
 
-Ensure you have GNU Stow installed on your system.
+Run from the permanent checkout. Use `profile=mac` on macOS or `profile=cachy` on CachyOS.
 
-- **macOS:** `brew install stow`
-- **Linux:** `sudo apt install stow` (or your distribution's package manager)
-
-## Installation
-
-1. Clone this repository into your home directory:
-   ```bash
-   git clone <repository-url> ~/dotfiles
-   cd ~/dotfiles
-   ```
-
-2. Use Stow to symlink the configuration files to your home directory:
-   ```bash
-   stow .
-   ```
-
-This will create symbolic links in `~/` pointing to the files in `~/dotfiles/` (e.g., `~/.zshrc` -> `~/dotfiles/.zshrc`).
-
-## Structure
-
-- `.zshrc`, `.p10k.zsh`: Zsh shell configuration.
-- `.tmux.conf`: Terminal multiplexer configuration.
-- `conf/`: Miscellaneous configuration files (ignored by Stow via `.stow-global-ignore`).
-
-## Managing Dotfiles
-
-- **Adding a file:** Move the existing config file from your home directory to `~/dotfiles` and run `stow .`.
-- **Updating:** Pull changes from the repository; the symlinks will automatically reflect the updates.
-- **Removing:** To remove the symlinks created by Stow, run:
-  ```bash
-  stow -D .
-  ```
-
-## Stowing for Each OS Type
-```bash
-# For Linux
-cd dotfiles/linux
-stow -t ~ */
-
-#for Mac
-cd dotfiles/mac
-stow -t ~ */
+```sh
+cd ~/dotfiles
+profile=mac
+git status -sb
+sh setup.sh "$profile" sandbox
+sh setup.sh "$profile" deps
+sh setup.sh "$profile" doctor
+python3 -B -m unittest test_workstation
 ```
+
+The sandbox tests a fresh install twice in a temporary home. Review doctor output for missing commands, unexpected link targets and plugin versions. The unit tests print simulated installation commands for both platforms.
+
+For a fresh checkout, follow the guide before installing. Avoid wildcard Stow commands. Existing Stow links that resolve to the expected files can stay.
+
+## Make a change
+
+1. Start on a clean `main` and run `git pull --ff-only`.
+2. Edit [shared](shared/) for both machines. Edit the platform profile for terminal, shell, tmux or desktop differences. Keep generated wallpaper colors local.
+3. Run the checks above. Review `git status --short`, stage only the intended paths and inspect `git diff --cached` before committing and pushing.
+4. On the other machine run `git pull --ff-only` from a clean `main`. Run the checks for that profile and reload affected applications. New tools and new home links may require separate setup.
+
+If Git reports divergent history, preserve local changes and inspect the commits before continuing.
