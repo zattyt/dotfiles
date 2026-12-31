@@ -180,7 +180,7 @@ local lazydir = data .. '/lazy'
 local manager = lazydir .. '/lazy.nvim'
 local lazysha = 'bd97f99410c0297f142a22fed82620876ac78a49'
 local plugins = {
-    { 'EdenEast/nightfox.nvim', commit = '4dacd3f0185a2227bdf3b6c0975a8f0bf87cac9a' },
+    { 'Shatur/neovim-ayu', commit = '76dbf939b38e03ac5f9bd711ab3e434999f715c8' },
     { 'nvim-lua/plenary.nvim', commit = '50012918b2fc8357b87cff2a7f7f0446e47da174' },
     { 'nvim-telescope/telescope.nvim', commit = 'd90956833d7c27e73c621a61f20b29fdb7122709' },
     { 'nvim-telescope/telescope-ui-select.nvim', commit = '62ea5e58c7bbe191297b983a9e7e89420f581369' },
@@ -256,37 +256,59 @@ end
 
 vim.o.termguicolors = true
 vim.o.guicursor = 'n-v-c:block,i-ci-ve:ver25,r-cr-o:hor20,a:blinkon0'
-if optional('nightfox') then
-    require('nightfox').setup({
-        options = { transparent = false, styles = { comments = 'NONE' } },
-    })
-    vim.api.nvim_create_autocmd('ColorScheme', {
-        pattern = 'carbonfox',
-        group = vim.api.nvim_create_augroup('workstation-carbonfox', { clear = true }),
-        callback = function()
-            local groups = {
-                Normal = { bg = '#161616', fg = '#f2f4f8' },
-                NormalNC = { bg = '#161616', fg = '#dfe3e8' },
-                NormalFloat = { fg = '#f2f4f8', bg = '#1e1e1e' },
-                FloatBorder = { fg = '#78a9ff', bg = '#1e1e1e' },
-                CursorLine = { bg = '#22262c' },
-                CursorLineNr = { fg = '#78a9ff', bold = true },
-                Visual = { bg = '#334665' },
-                WinSeparator = { fg = '#525252' },
-                TabLine = { bg = '#282828', fg = '#b6bcc6' },
-                TabLineFill = { bg = '#161616' },
-                TabLineSel = { bg = '#78a9ff', fg = '#161616', bold = true },
-                TreesitterContext = { bg = '#242830' },
-                PmenuSel = { bg = '#334665', fg = '#f2f4f8' },
-                TelescopeNormal = { link = 'NormalFloat' },
-                TelescopeBorder = { link = 'FloatBorder' },
-            }
-            for group, style in pairs(groups) do
-                vim.api.nvim_set_hl(0, group, style)
-            end
-        end,
-    })
-    vim.cmd.colorscheme('carbonfox')
+-- Ayu Dark. Match the plain-text tmux bar and keep guides subtle.
+local rainbow = {}
+local diagnostics = { Error = '#f07178', Warn = '#ff8f40', Info = '#59c2ff', Hint = '#95e6cb' }
+local groups = {
+    Normal = { bg = '#0a0e14', fg = '#b3b1ad' },
+    NormalNC = { link = 'Normal' },
+    NormalFloat = { fg = '#c7c7c3', bg = '#111821' },
+    FloatBorder = { fg = '#e6b450', bg = '#111821' },
+    Comment = { fg = '#818b96' },
+    CursorLine = { bg = '#131b24' },
+    CursorLineNr = { fg = '#e6b450', bold = true },
+    LineNr = { fg = '#75808d' },
+    Visual = { bg = '#273747' },
+    WinSeparator = { fg = '#4d5566' },
+    StatusLine = { bg = '#151d27', fg = '#b3b1ad' },
+    StatusLineNC = { bg = '#111821', fg = '#818b96' },
+    TabLine = { link = 'StatusLine' },
+    TabLineFill = { bg = '#0a0e14' },
+    TabLineSel = { bg = '#e6b450', fg = '#0a0e14', bold = true },
+    TreesitterContext = { bg = '#151d27' },
+    PmenuSel = { bg = '#273747', fg = '#ebebe6' },
+    TelescopeNormal = { link = 'NormalFloat' },
+    TelescopeBorder = { link = 'FloatBorder' },
+    ColorColumn = { bg = '#19212b' },
+    WorkGuide = { fg = '#303946' },
+    WorkScope = { fg = '#e6b450' },
+}
+for n, color in ipairs({ '#d6b477', '#84b5cf', '#aabc78', '#c2a1d5', '#d38f85' }) do
+    rainbow[n] = 'WorkRainbow' .. n
+    groups[rainbow[n]] = { fg = color }
+end
+for name, color in pairs(diagnostics) do
+    groups['Diagnostic' .. name] = { fg = color }
+end
+for mode, color in pairs({
+    NORMAL = '#e6b450',
+    INSERT = '#c2d94c',
+    VISUAL = '#cb9ff8',
+    REPLACE = '#f07178',
+    COMMAND = '#ff8f40',
+    TERMINAL = '#95e6cb',
+}) do
+    groups['Work' .. mode] = { fg = '#0a0e14', bg = color }
+end
+vim.o.background = 'dark'
+if optional('ayu') then
+    require('ayu').setup({ overrides = groups })
+    vim.cmd.colorscheme('ayu-dark')
+else
+    -- Retain UI colors even before plugins are installed.
+    for name, style in pairs(groups) do
+        api.nvim_set_hl(0, name, style)
+    end
 end
 vim.o.showtabline = 1
 function _G.WorkstationTabs()
@@ -302,18 +324,6 @@ function _G.WorkstationTabs()
 end
 vim.o.tabline = '%!v:lua.WorkstationTabs()'
 
--- Plain-text Carbonfox status and tab labels, no font dependency.
-local function hl(name, fg, bg)
-    api.nvim_set_hl(0, name, { fg = fg, bg = bg })
-end
-hl('ColorColumn', nil, '#282828')
-hl('IndentBlanklineChar', '#393939')
-hl('IndentBlanklineContextChar', '#78a9ff')
-local rainbow = {}
-for n, c in ipairs({ '#95acce', '#bf98ca', '#8bbdb6', '#c8ab76', '#b88995' }) do
-    rainbow[n] = 'WorkRainbow' .. n
-    hl(rainbow[n], c)
-end
 local labels = {
     n = 'NORMAL',
     i = 'INSERT',
@@ -324,16 +334,6 @@ local labels = {
     c = 'COMMAND',
     t = 'TERMINAL',
 }
-for k, c in pairs({
-    NORMAL = '#78a9ff',
-    INSERT = '#42be65',
-    VISUAL = '#be95ff',
-    REPLACE = '#ff7eb6',
-    COMMAND = '#f1c21b',
-    TERMINAL = '#3ddbd9',
-}) do
-    hl('Work' .. k, '#161616', c)
-end
 local function escaped(s)
     return (s:gsub('%%', '%%%%'))
 end
@@ -718,6 +718,8 @@ setup('mini.surround')
 setup('mini.ai', { n_lines = 300 })
 setup('todo-comments', { signs = false })
 setup('indent_blankline', {
+    char_highlight_list = { 'WorkGuide' },
+    context_highlight_list = { 'WorkScope' },
     char = '│',
     show_current_context = true,
     show_current_context_start = false,
@@ -1242,8 +1244,7 @@ diag.config({
     },
     float = { border = 'rounded', source = 'always' },
 })
-for k, c in pairs({ Error = '#ee5396', Warn = '#f1c21b', Info = '#78a9ff', Hint = '#3ddbd9' }) do
-    hl('Diagnostic' .. k, c)
+for k in pairs(diagnostics) do
     fn.sign_define('DiagnosticSign' .. k, { text = k:sub(1, 1), texthl = 'Diagnostic' .. k })
 end
 on('DiagnosticChanged', function(e)
