@@ -1,0 +1,197 @@
+/* Ayu Dark | Work Neovim + tmux
+   Dark mode only. Obsidian keeps control of font sizes and user font overrides. */
+body.theme-dark {
+  --aw-ink: #0a0e14;
+  --aw-paper: #b3b1ad;
+  --aw-float: #111821;
+  --aw-line: #131b24;
+  --aw-bar: #151d27;
+  --aw-guide: #303946;
+  --aw-border: #4d5566;
+  --aw-selection: #273747;
+  --aw-selected: #ebebe6;
+  --aw-comment: #818b96;
+  --aw-number: #75808d;
+  --aw-normal: #e6b450;
+  --aw-insert: #c2d94c;
+  --aw-visual: #cb9ff8;
+  --aw-replace: #f07178;
+  --aw-command: #ff8f40;
+  --aw-terminal: #95e6cb;
+  --aw-info: #59c2ff;
+
+  --color-base-00: var(--aw-ink);
+  --color-base-05: var(--aw-float);
+  --color-base-10: var(--aw-line);
+  --color-base-20: var(--aw-bar);
+  --color-base-25: #19212b;
+  --color-base-30: var(--aw-guide);
+  --color-base-35: #3b4653;
+  --color-base-40: var(--aw-border);
+  --color-base-50: var(--aw-number);
+  --color-base-60: var(--aw-comment);
+  --color-base-70: #9da6b0;
+  --color-base-100: var(--aw-paper);
+  --background-primary: var(--aw-ink);
+  --background-primary-alt: var(--aw-line);
+  --background-secondary: var(--aw-float);
+  --background-secondary-alt: var(--aw-bar);
+  --background-modifier-hover: #19212b;
+  --background-modifier-border: var(--aw-guide);
+  --background-modifier-border-focus: var(--aw-normal);
+  --text-normal: var(--aw-paper);
+  --text-muted: #9da6b0;
+  --text-faint: var(--aw-comment);
+  --text-selection: var(--aw-selection);
+  --text-highlight-bg: rgba(230,180,80,.24);
+  --text-on-accent: var(--aw-ink);
+  --text-on-accent-inverted: var(--aw-selected);
+  --color-accent: var(--aw-normal);
+  --color-accent-1: var(--aw-normal);
+  --color-accent-2: #ffca68;
+  --interactive-accent: var(--aw-normal);
+  --interactive-accent-hover: #ffca68;
+  --caret-color: var(--aw-normal);
+  --color-red-rgb: 240,113,120;
+  --color-orange-rgb: 255,143,64;
+  --color-yellow-rgb: 230,180,80;
+  --color-green-rgb: 194,217,76;
+  --color-cyan-rgb: 149,230,203;
+  --color-blue-rgb: 89,194,255;
+  --color-purple-rgb: 203,159,248;
+  --color-red: var(--aw-replace);
+  --color-orange: var(--aw-command);
+  --color-yellow: var(--aw-normal);
+  --color-green: var(--aw-insert);
+  --color-cyan: var(--aw-terminal);
+  --color-blue: var(--aw-info);
+  --color-purple: var(--aw-visual);
+  --text-error: var(--aw-replace);
+  --text-success: var(--aw-insert);
+  --text-warning: var(--aw-command);
+
+  /* Chrome */
+  --divider-color: var(--aw-border);
+  --divider-color-hover: var(--aw-normal);
+  --tab-container-background: var(--aw-ink);
+  --tab-background-active: var(--aw-bar);
+  --tab-text-color: var(--aw-comment);
+  --tab-text-color-focused: var(--aw-paper);
+  --tab-text-color-active: var(--aw-selected);
+  --tab-text-color-focused-active: var(--aw-selected);
+  --status-bar-background: var(--aw-bar);
+  --status-bar-text-color: var(--aw-paper);
+  --status-bar-radius: 0;
+  --nav-item-color-active: var(--aw-selected);
+  --nav-item-background-active: var(--aw-selection);
+  --nav-item-weight-active: 600;
+  --indentation-guide-color: var(--aw-guide);
+  --indentation-guide-color-active: var(--aw-normal);
+  --icon-color-active: var(--aw-normal);
+  --icon-color-focused: var(--aw-normal);
+  --graph-node: var(--aw-paper);
+  --graph-node-focused: var(--aw-normal);
+  --graph-node-tag: var(--aw-visual);
+  --graph-node-attachment: var(--aw-terminal);
+  --graph-line: var(--aw-border);
+
+  /* Markdown. Levels 2 through 6 follow the work nesting palette. */
+  --inline-title-color: var(--aw-selected);
+  --h1-color: var(--aw-normal);
+  --h2-color: #d6b477;
+  --h3-color: #84b5cf;
+  --h4-color: #aabc78;
+  --h5-color: #c2a1d5;
+  --h6-color: #d38f85;
+  --bold-color: var(--aw-selected);
+  --italic-color: #c7c7c3;
+  --link-color: var(--aw-info);
+  --link-color-hover: #a7dfff;
+  --link-external-color: var(--aw-terminal);
+  --link-external-color-hover: #bcf8e6;
+  --link-unresolved-color: var(--aw-replace);
+  --tag-color: var(--aw-visual);
+  --tag-background: rgba(203,159,248,.11);
+  --tag-radius: 4px;
+  --list-marker-color: var(--aw-normal);
+  --checkbox-color: var(--aw-insert);
+  --checkbox-marker-color: var(--aw-ink);
+  --checkbox-border-color: var(--aw-number);
+  --checklist-done-color: var(--aw-comment);
+  --blockquote-border-color: var(--aw-normal);
+  --table-border-color: var(--aw-guide);
+  --table-header-background: var(--aw-bar);
+  --table-header-color: var(--aw-terminal);
+  --table-row-alt-background: var(--aw-float);
+  --callout-radius: 5px;
+  --callout-border-width: 0 0 0 3px;
+  --callout-border-opacity: .85;
+
+  /* Shatur/neovim-ayu dark, with the work comment override */
+  --font-monospace-theme: "GoMono Nerd Font Mono", "Go Mono", Menlo, Consolas, monospace;
+  --code-background: var(--aw-float);
+  --code-normal: var(--aw-paper);
+  --code-comment: var(--aw-comment);
+  --code-function: #ffb454;
+  --code-important: var(--aw-replace);
+  --code-keyword: var(--aw-command);
+  --code-operator: #f29668;
+  --code-property: var(--aw-info);
+  --code-punctuation: var(--aw-paper);
+  --code-string: var(--aw-insert);
+  --code-tag: #39bae6;
+  --code-value: #ffee99;
+  --code-radius: 5px;
+  --code-inline-radius: 3px;
+}
+body.theme-dark ::selection {
+  background-color: var(--aw-selection);
+  color: var(--aw-selected);
+}
+body.theme-dark :is(.modal, .prompt, .menu, .suggestion-container) {
+  background-color: var(--aw-float);
+  border-color: var(--aw-normal);
+  color: #c7c7c3;
+}
+body.theme-dark .suggestion-item.is-selected {
+  background: var(--aw-selection);
+  color: var(--aw-selected);
+}
+body.theme-dark .nav-file-title.is-active {
+  box-shadow: inset 2px 0 var(--aw-normal);
+}
+body.theme-dark .status-bar-item:first-child { color: var(--aw-terminal); }
+body.theme-dark .status-bar-item:last-child { color: var(--aw-visual); }
+body.theme-dark .markdown-rendered :not(pre) > code,
+body.theme-dark .markdown-source-view.mod-cm6 .cm-inline-code:not(.cm-formatting) {
+  color: var(--aw-terminal);
+}
+body.theme-dark .markdown-source-view.mod-cm6 .cm-lineNumbers .cm-gutterElement {
+  color: var(--aw-number);
+}
+body.theme-dark .markdown-source-view.mod-cm6 .cm-lineNumbers .cm-gutterElement.cm-activeLineGutter {
+  color: var(--aw-normal);
+  font-weight: 700;
+}
+body.theme-dark .markdown-source-view.mod-cm6 .cm-focused .cm-line.cm-active:not(.HyperMD-codeblock,.HyperMD-table-row,.HyperMD-quote,.HyperMD-callout) {
+  background-color: var(--aw-line);
+}
+body.theme-dark .markdown-rendered .token.regex { color: var(--aw-terminal); }
+body.theme-dark .markdown-rendered .token.class-name { color: var(--aw-info); }
+
+/* Keep mobile navigation and sidebar tabs native. */
+body.theme-dark:not(.is-mobile) .mod-root .workspace-tabs.mod-active .workspace-tab-header.is-active {
+  --tab-background-active: var(--aw-normal);
+  --tab-text-color-focused-active-current: var(--aw-ink);
+  --tab-text-color-focused-active: var(--aw-ink);
+  --tab-text-color-active: var(--aw-ink);
+  --icon-color: var(--aw-ink);
+  --icon-color-hover: var(--aw-ink);
+  background-color: var(--aw-normal);
+  color: var(--aw-ink);
+  font-weight: 700;
+}
+body.theme-dark:not(.is-mobile) .mod-root .workspace-tabs.mod-active .workspace-tab-header.is-active
+:is(.workspace-tab-header-inner-title,.workspace-tab-header-inner-icon,.workspace-tab-header-inner-close-button) {
+  color: var(--aw-ink);
+}
