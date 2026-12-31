@@ -1,0 +1,201 @@
+/* Kanagawa Wave | Palette from github.com/rebelot/kanagawa.nvim
+   Dark mode only. Obsidian keeps control of font sizes and user font overrides. */
+body.theme-dark {
+  --kw-ink: #1F1F28;
+  --kw-paper: #DCD7BA;
+  --kw-float: #181820;
+  --kw-line: #2A2A37;
+  --kw-bar: #16161D;
+  --kw-guide: #363646;
+  --kw-border: #54546D;
+  --kw-selection: #223249;
+  --kw-selected: #EEEAD5;
+  --kw-comment: #9E9B93;
+  --kw-number: #938AA9;
+  --kw-normal: #7E9CD8;
+  --kw-insert: #98BB6C;
+  --kw-visual: #B8B4D0;
+  --kw-replace: #E46876;
+  --kw-command: #FFA066;
+  --kw-terminal: #7AA89F;
+  --kw-info: #7FB4CA;
+
+  --color-base-00: var(--kw-ink);
+  --color-base-05: var(--kw-float);
+  --color-base-10: var(--kw-line);
+  --color-base-20: var(--kw-bar);
+  --color-base-25: #2A2A37;
+  --color-base-30: var(--kw-guide);
+  --color-base-35: #414154;
+  --color-base-40: var(--kw-border);
+  --color-base-50: var(--kw-number);
+  --color-base-60: var(--kw-comment);
+  --color-base-70: #C8C093;
+  --color-base-100: var(--kw-paper);
+  --background-primary: var(--kw-ink);
+  --background-primary-alt: var(--kw-line);
+  --background-secondary: var(--kw-float);
+  --background-secondary-alt: var(--kw-bar);
+  --background-modifier-hover: #2A2A37;
+  --background-modifier-border: var(--kw-guide);
+  --background-modifier-border-focus: var(--kw-normal);
+  --text-normal: var(--kw-paper);
+  --text-muted: #C8C093;
+  --text-faint: var(--kw-comment);
+  --text-selection: var(--kw-selection);
+  --text-search-highlight-bg: #2D4F67;
+  --text-highlight-bg: rgba(230,195,132,.24);
+  --text-on-accent: var(--kw-ink);
+  --text-on-accent-inverted: var(--kw-selected);
+  --color-accent: var(--kw-normal);
+  --color-accent-1: var(--kw-normal);
+  --color-accent-2: #9CABCA;
+  --interactive-accent: var(--kw-normal);
+  --interactive-accent-hover: #9CABCA;
+  --caret-color: #E6C384;
+  --color-red-rgb: 228,104,118;
+  --color-orange-rgb: 255,160,102;
+  --color-yellow-rgb: 230,195,132;
+  --color-green-rgb: 152,187,108;
+  --color-cyan-rgb: 122,168,159;
+  --color-blue-rgb: 126,156,216;
+  --color-purple-rgb: 184,180,208;
+  --color-red: var(--kw-replace);
+  --color-orange: var(--kw-command);
+  --color-yellow: #E6C384;
+  --color-green: var(--kw-insert);
+  --color-cyan: var(--kw-terminal);
+  --color-blue: var(--kw-info);
+  --color-purple: var(--kw-visual);
+  --text-error: var(--kw-replace);
+  --text-success: var(--kw-insert);
+  --text-warning: var(--kw-command);
+
+  /* Chrome */
+  --divider-color: var(--kw-border);
+  --divider-color-hover: var(--kw-normal);
+  --tab-container-background: var(--kw-ink);
+  --tab-background-active: var(--kw-bar);
+  --tab-text-color: var(--kw-comment);
+  --tab-text-color-focused: var(--kw-paper);
+  --tab-text-color-active: var(--kw-selected);
+  --tab-text-color-focused-active: var(--kw-selected);
+  --status-bar-background: var(--kw-bar);
+  --status-bar-text-color: var(--kw-paper);
+  --status-bar-radius: 0;
+  --nav-item-color-active: var(--kw-selected);
+  --nav-item-background-active: var(--kw-selection);
+  --nav-item-weight-active: 600;
+  --indentation-guide-color: var(--kw-guide);
+  --indentation-guide-color-active: var(--kw-normal);
+  --icon-color-active: var(--kw-normal);
+  --icon-color-focused: var(--kw-normal);
+  --graph-node: var(--kw-paper);
+  --graph-node-focused: var(--kw-normal);
+  --graph-node-tag: var(--kw-visual);
+  --graph-node-attachment: var(--kw-terminal);
+  --graph-line: var(--kw-border);
+
+  /* Markdown headings and inline elements. */
+  --inline-title-color: var(--kw-selected);
+  --h1-color: var(--kw-normal);
+  --h2-color: #E6C384;
+  --h3-color: #7FB4CA;
+  --h4-color: #98BB6C;
+  --h5-color: #B8B4D0;
+  --h6-color: #D27E99;
+  --bold-color: var(--kw-selected);
+  --italic-color: #C8C093;
+  --link-color: var(--kw-info);
+  --link-color-hover: #A3D4D5;
+  --link-external-color: var(--kw-terminal);
+  --link-external-color-hover: #A3D4D5;
+  --link-unresolved-color: var(--kw-replace);
+  --tag-color: var(--kw-visual);
+  --tag-background: rgba(184,180,208,.11);
+  --tag-radius: 4px;
+  --list-marker-color: var(--kw-normal);
+  --checkbox-color: var(--kw-insert);
+  --checkbox-marker-color: var(--kw-ink);
+  --checkbox-border-color: var(--kw-number);
+  --checklist-done-color: var(--kw-comment);
+  --blockquote-border-color: var(--kw-normal);
+  --table-border-color: var(--kw-guide);
+  --table-header-background: var(--kw-bar);
+  --table-header-color: var(--kw-terminal);
+  --table-row-alt-background: var(--kw-float);
+  --callout-radius: 5px;
+  --callout-border-width: 0 0 0 3px;
+  --callout-border-opacity: .85;
+
+  /* Wave syntax with brighter comments for readability */
+  --font-monospace-theme: "GoMono Nerd Font Mono", "Go Mono", Menlo, Consolas, monospace;
+  --code-background: var(--kw-float);
+  --code-normal: var(--kw-paper);
+  --code-comment: var(--kw-comment);
+  --code-function: #7E9CD8;
+  --code-important: var(--kw-replace);
+  --code-keyword: #957FB8;
+  --code-operator: #C0A36E;
+  --code-property: #E6C384;
+  --code-punctuation: #9CABCA;
+  --code-string: var(--kw-insert);
+  --code-tag: #E46876;
+  --code-value: #D27E99;
+  --code-radius: 5px;
+  --code-inline-radius: 3px;
+}
+body.theme-dark ::selection {
+  background-color: var(--kw-selection);
+  color: var(--kw-selected);
+}
+body.theme-dark :is(.modal, .prompt, .menu, .suggestion-container) {
+  background-color: var(--kw-float);
+  border-color: var(--kw-normal);
+  color: #C8C093;
+}
+body.theme-dark .suggestion-item.is-selected {
+  background: var(--kw-selection);
+  color: var(--kw-selected);
+}
+body.theme-dark .nav-file-title.is-active {
+  box-shadow: inset 2px 0 var(--kw-normal);
+}
+body.theme-dark .status-bar-item:first-child { color: var(--kw-terminal); }
+body.theme-dark .status-bar-item:last-child { color: var(--kw-visual); }
+body.theme-dark .markdown-rendered :not(pre) > code,
+body.theme-dark .markdown-source-view.mod-cm6 .cm-inline-code:not(.cm-formatting) {
+  color: var(--kw-terminal);
+}
+body.theme-dark .markdown-source-view.mod-cm6 .cm-lineNumbers .cm-gutterElement {
+  color: var(--kw-number);
+}
+body.theme-dark .markdown-source-view.mod-cm6 .cm-lineNumbers .cm-gutterElement.cm-activeLineGutter {
+  color: var(--kw-normal);
+  font-weight: 700;
+}
+body.theme-dark .markdown-source-view.mod-cm6 .cm-focused .cm-line.cm-active:not(.HyperMD-codeblock,.HyperMD-table-row,.HyperMD-quote,.HyperMD-callout) {
+  background-color: var(--kw-line);
+}
+body.theme-dark .markdown-rendered .token.regex { color: #C0A36E; }
+body.theme-dark .markdown-rendered .token.class-name { color: var(--kw-terminal); }
+
+/* Keep mobile navigation and sidebar tabs native. */
+body.theme-dark:not(.is-mobile) .mod-root .workspace-tabs.mod-active .workspace-tab-header.is-active {
+  --tab-background-active: var(--kw-normal);
+  --tab-text-color-focused-active-current: var(--kw-ink);
+  --tab-text-color-focused-active: var(--kw-ink);
+  --tab-text-color-active: var(--kw-ink);
+  --icon-color: var(--kw-ink);
+  --icon-color-hover: var(--kw-ink);
+  background-color: var(--kw-normal);
+  color: var(--kw-ink);
+  font-weight: 700;
+}
+body.theme-dark:not(.is-mobile) .mod-root .workspace-tabs.mod-active .workspace-tab-header.is-active
+:is(.workspace-tab-header-inner-title,.workspace-tab-header-inner-icon,.workspace-tab-header-inner-close-button) {
+  color: var(--kw-ink);
+}
+
+body.theme-dark .markdown-rendered .token.boolean,
+body.theme-dark .markdown-rendered .token.constant { color: var(--kw-command); }
