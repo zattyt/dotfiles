@@ -1,0 +1,3 @@
+[submodule "personal-design"]
+	path = personal-design
+	url = ../personal-design.git
