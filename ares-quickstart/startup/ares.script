@@ -1,0 +1,79 @@
+Window.SetBackgroundTopColor(0.035, 0.043, 0.071);
+Window.SetBackgroundBottomColor(0.035, 0.043, 0.071);
+w = Window.GetWidth();
+h = Window.GetHeight();
+cx = Window.GetX() + Math.Int(w / 2);
+cy = Window.GetY() + Math.Int(h / 2);
+band = Math.Max(1, Math.Int(Math.Min(h * 0.45, w * 0.65) / 16));
+size = band * 16;
+left = cx - size / 2;
+top = cy - 10 * band;
+for (i = 0; i < 16; i++)
+{
+    image = Image("band-" + i + ".png");
+    pieces[i] = Sprite(image.Scale(size, band));
+    pieces[i].SetPosition(left, top + i * band, 1);
+}
+word = Sprite(Image("word.png").Scale(10 * band, 2 * band));
+word.SetPosition(cx - 5 * band, top + 17 * band, 2);
+track = Sprite(Image("track.png").Scale(8 * band, Math.Max(2, Math.Int(band / 6))));
+track.SetPosition(cx - 4 * band, top + 20 * band, 2);
+coral = Image("coral.png");
+bar = Sprite();
+bar.SetPosition(cx - 4 * band, top + 20 * band, 3);
+eye = Sprite(Image("eye.png").Scale(2 * band, 2 * band));
+eye.SetPosition(left + Math.Int(size * 0.459) - band, top + Math.Int(size * 0.388) - band, 4);
+fun progress(seconds, fraction)
+{
+    p = Math.Clamp(fraction, 0, 1);
+    for (j = 0; j < 16; j++)
+    {
+        delay = ((j * 7) % 16) / 32;
+        step = Math.Clamp((p - delay) * 3, 0, 1);
+        pieces[j].SetOpacity(0.28 + 0.72 * step);
+        pieces[j].SetX(left + Math.Int((1 - step) * delay * size * 0.35));
+    }
+    eye.SetOpacity(Math.Clamp((p - 0.8) * 5, 0, 1));
+    bar.SetImage(coral.Scale(Math.Max(1, Math.Int(8 * band * p)), Math.Max(2, Math.Int(band / 6))));
+}
+fun finish() { progress(0, 1); }
+progress(0, 0);
+Plymouth.SetBootProgressFunction(progress);
+Plymouth.SetQuitFunction(finish);
+
+# Keep boot messages and interactive prompts clear of the artwork.
+notice = Sprite();
+prompt_label = Sprite();
+answer = Sprite();
+fun label(sprite, text, y)
+{
+    img = Image.Text(text, 1, 0.94, 0.88);
+    if (img.GetWidth() > w - 20)
+        img = img.Scale(w - 20, img.GetHeight());
+    sprite.SetImage(img);
+    sprite.SetPosition(cx - Math.Int(img.GetWidth() / 2), y, 10);
+    sprite.SetOpacity(1);
+}
+fun message(text) { label(notice, text, Window.GetY() + 10); }
+fun hide(text) { notice.SetOpacity(0); }
+fun normal()
+{
+    prompt_label.SetOpacity(0);
+    answer.SetOpacity(0);
+}
+fun question(prompt, text)
+{
+    label(prompt_label, prompt, cy + 11 * band);
+    label(answer, " " + text, cy + 11 * band + 25);
+}
+fun password(prompt, bullets)
+{
+    stars = "";
+    for (k = 0; k < bullets; k++) stars += "*";
+    question(prompt, stars);
+}
+Plymouth.SetDisplayMessageFunction(message);
+Plymouth.SetHideMessageFunction(hide);
+Plymouth.SetDisplayNormalFunction(normal);
+Plymouth.SetDisplayPasswordFunction(password);
+Plymouth.SetDisplayQuestionFunction(question);

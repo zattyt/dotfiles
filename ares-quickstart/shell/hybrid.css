@@ -1,0 +1,79 @@
+/* Last Train. Style the three existing panel groups, leaving Shell's menus intact. */
+#panel.ares-hybrid, #panel.ares-hybrid:overview {
+    height: 36px;
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+#panel.ares-hybrid #panelLeft, #panel.ares-hybrid #panelCenter, #panel.ares-hybrid #panelRight {
+    background-color: #111a2b;
+    border: 1px solid #ff9182;
+    border-radius: 16px;
+    margin: 4px 6px 2px;
+    padding: 0 5px;
+    color: #f2f4f8;
+    font-size: 0.94em;
+}
+#panel.ares-hybrid .panel-button {
+    border-width: 0;
+    padding: 0 5px;
+    color: #f2f4f8;
+    border-radius: 13px;
+}
+#panel.ares-hybrid .panel-button:hover, #panel.ares-hybrid .panel-button:active {
+    background-color: #334665;
+    color: #f2f4f8;
+}
+#panel.ares-hybrid .clock { padding: 0 5px; }
+.ares-stats {
+    spacing: 5px;
+    padding: 0 8px 0 4px;
+    margin-right: 3px;
+    border-right: 1px solid #52647b;
+    font-family: "GoMono Nerd Font Mono", monospace;
+    font-size: 0.92em;
+}
+.ares-key { color: #94b8d5; }
+.ares-value { color: #ff9182; min-width: 3em; }
+.popup-menu-content.quick-settings {
+    background-color: #111a2b;
+    color: #f2f4f8;
+    border: 1px solid #ff9182;
+    border-radius: 17px;
+    padding: 11px;
+}
+.quick-settings .quick-settings-grid { spacing-rows: 7px; spacing-columns: 7px; }
+.quick-settings .quick-toggle, .quick-settings .quick-toggle-has-menu {
+    min-height: 2.7em;
+    background-color: #243147;
+    color: #f2f4f8;
+}
+.quick-settings .quick-toggle:hover, .quick-settings .quick-toggle-menu-button:hover {
+    background-color: #334665;
+}
+.quick-settings .quick-toggle:checked, .quick-settings .quick-toggle-has-menu:checked,
+.quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked {
+    background-color: #ff9182;
+    color: #111a2b;
+}
+.quick-settings .quick-toggle:checked:hover,
+.quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked:hover {
+    background-color: #ffad9e;
+    color: #111a2b;
+}
+.quick-settings .slider {
+    -barlevel-active-background-color: #ff9182;
+    -barlevel-background-color: #445169;
+    color: #ffad9e;
+}
+.message.notification-banner {
+    width: 30em;
+    min-height: 52px;
+    background-color: #111a2b;
+    color: #f2f4f8;
+    border: 1px solid #ff9182;
+    border-radius: 15px;
+    padding: 8px 12px;
+    margin: 5px;
+}
+.message.notification-banner .event-time { color: #a4bed5; font-size: 0.93em; }
+.message.notification-banner:hover { background-color: #192334; }
