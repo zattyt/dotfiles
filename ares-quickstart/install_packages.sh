@@ -366,6 +366,7 @@ case "${1:-up}" in
 esac
 EOF
   chmod +x "$LOCAL_BIN/bhce"
+  bash "$SCRIPT_DIR/bloodhound/install-launcher.sh"
 
 }
 
