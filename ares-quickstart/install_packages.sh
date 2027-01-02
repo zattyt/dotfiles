@@ -294,6 +294,11 @@ install_oscp_ruby() {
     if command -v "$gem_name" >/dev/null; then
       log "$gem_name already available; skipping."
     else
+      # readline-ext needs the GNU Readline headers to build its native extension.
+      if [[ "$(dpkg-query -W -f='${Status}' libreadline-dev 2>/dev/null || true)" != "install ok installed" ]]; then
+        apt_update_once
+        sudo apt-get install -y libreadline-dev
+      fi
       sudo gem install "$gem_name" --no-document
     fi
   done
