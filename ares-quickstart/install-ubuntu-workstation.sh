@@ -16,9 +16,79 @@ gh_latest_tag() {
   curl -fsSL "https://api.github.com/repos/$1/releases/latest" | jq -r '.tag_name'
 }
 
+# The caller runs in the guest. Never install host virtualization software.
+guest_integration() {
+  local vm pkg
+  local -a wanted=() available=()
+  vm=$(systemd-detect-virt --vm 2>/dev/null || true)
+  case "$vm" in
+    vmware) wanted=(open-vm-tools-desktop) ;;
+    oracle) wanted=(virtualbox-guest-utils virtualbox-guest-x11) ;;
+    kvm|qemu|apple) wanted=(spice-vdagent qemu-guest-agent) ;;
+    parallels) warn "Parallels detected. Use the host's Install Parallels Tools action."; return 0 ;;
+    none|"") log "No supported VM detected. Skipping guest packages."; return 0 ;;
+    *) warn "No guest package profile for $vm. Leaving integration unchanged."; return 0 ;;
+  esac
+  for pkg in "${wanted[@]}"; do
+    if LC_ALL=C apt-cache policy "$pkg" | grep -E 'Candidate: [0-9]' >/dev/null; then
+      available+=("$pkg")
+    else
+      warn "$pkg is unavailable on this guest. Skipping it."
+    fi
+  done
+  if (( ${#available[@]} )); then
+    log "Installing $vm guest integration: ${available[*]}"
+    sudo apt-get install -y "${available[@]}"
+  fi
+  case "$vm" in
+    kvm|qemu|apple)
+      if [[ -e /dev/virtio-ports/org.qemu.guest_agent.0 ]]; then
+        sudo systemctl start qemu-guest-agent.service || warn "Check the QEMU guest agent after reboot."
+      else
+        warn "No QEMU agent channel detected. Guest management depends on host support."
+      fi
+      if [[ ! -e /dev/virtio-ports/com.redhat.spice.0 ]]; then
+        warn "No SPICE channel detected. Clipboard and display resizing depend on the VM display backend."
+      fi ;;
+  esac
+}
+
+ares_hostname() {
+  local old
+  old=$(hostnamectl --static) || old=$(hostname)
+  if [[ "$old" != ares ]]; then
+    log "Setting Ubuntu hostname to ares"
+    # Preserve unrelated aliases and comments on Ubuntu's local hostname line.
+    sudo /usr/bin/python3 - "$old" <<'PY'
+import pathlib,sys,re
+p=pathlib.Path('/etc/hosts')
+old=sys.argv[1]
+text=p.read_text()
+lines=text.splitlines(keepends=True)
+for i,line in enumerate(lines):
+    fields,sep,comment=line.partition('#')
+    if not re.match(r'^\s*127\.0\.1\.1\s+',fields): continue
+    names=fields.split()[1:]
+    if 'ares' not in names:
+        if old and old in names:
+            fields=re.sub(r'(?<!\S)'+re.escape(old)+r'(?!\S)','ares',fields,count=1)
+        else:
+            fields=fields.replace('127.0.1.1','127.0.1.1\tares',1)
+        lines[i]=fields+sep+comment
+    break
+else:
+    lines.append(('' if text.endswith('\n') else '\n')+'127.0.1.1\tares\n')
+if text!=''.join(lines): p.write_text(''.join(lines))
+PY
+    sudo hostnamectl set-hostname ares
+  fi
+}
+
 # --- 1. Base System, Runtimes & Compilers -------------------------------------
 install_base() {
   local -a multilib=()
+  local existing_containerd=false
+  if systemctl cat containerd.service >/dev/null 2>&1; then existing_containerd=true; fi
   if [[ "$(dpkg --print-architecture)" == amd64 ]]; then
     multilib=(gcc-multilib)
   fi
@@ -33,8 +103,13 @@ install_base() {
     build-essential "${multilib[@]}" mingw-w64 nasm gdb cmake libgtest-dev shellcheck
 
   pipx ensurepath || true
-  sudo systemctl enable --now docker || true
-  sudo usermod -aG docker "$USER" || true
+  # Socket activation takes effect at the next boot. Do not stop running workloads.
+  sudo systemctl enable --now docker.socket
+  sudo systemctl disable docker.service
+  if ! $existing_containerd; then sudo systemctl disable containerd.service; fi
+  guest_integration
+  if ! $keep_hostname; then ares_hostname; fi
+  sudo usermod -aG docker "$(id -un)"
 }
 
 # --- 2. Dotfiles & Workstation Profile (dependencies.json) --------------------
@@ -127,22 +202,24 @@ install_dotfiles() {
     fc-cache -fv >/dev/null
   fi
 
-  warn "Run your dotfiles setup.sh to stow configs and install pinned Zsh plugins."
+  warn "Next, run style-ubuntu.sh from the Ares quickstart directory."
 }
 
 # Standalone workstation subset. Choose one or both profiles.
 base=false
 dotfiles=false
+keep_hostname=false
 for arg in "$@"; do
   case "$arg" in
     --base) base=true ;;
+    --keep-hostname) keep_hostname=true ;;
     --dotfiles) dotfiles=true ;;
     --all) base=true; dotfiles=true ;;
-    -h|--help) echo "Usage: $0 [--base] [--dotfiles] [--all]"; exit 0 ;;
+    -h|--help) echo "Usage: $0 [--base] [--dotfiles] [--all] [--keep-hostname]"; exit 0 ;;
     *) echo "Unsupported option: $arg" >&2; exit 2 ;;
   esac
 done
-if [[ $# -eq 0 ]]; then echo "Usage: $0 [--base] [--dotfiles] [--all]"; exit 0; fi
+if [[ $# -eq 0 ]]; then echo "Usage: $0 [--base] [--dotfiles] [--all] [--keep-hostname]"; exit 0; fi
 mkdir -p "$LOCAL_BIN" "$HOME/.local/share/fonts" "$HOME/go/bin"
 export PATH="$LOCAL_BIN:$HOME/go/bin:$HOME/.cargo/bin:/opt/nvim/bin:$PATH"
 if $base; then install_base; fi

@@ -12,14 +12,17 @@ mode.add_argument('--preview', action='store_true', help='Show settings without 
 mode.add_argument('--undo', action='store_true', help='Restore GNOME preferences only. Apps, files, login shell and dotfile links remain.')
 parser.add_argument('--wallpaper', type=Path, help='Use a local PNG or JPEG. Keep it in its current location.')
 parser.add_argument('--scene',choices=['last-train','winter-bell','ferry-lights','winter-bell-wide','ferry-lights-wide'],help='Repository artwork (default: last-train)')
-parser.add_argument('--refresh',action='store_true',help='Refresh cached artwork from the checkout or GitHub')
+parser.add_argument('--refresh',action='store_true',help='Refresh all five GNOME wallpapers from the checkout or GitHub')
 parser.add_argument('--identity',choices=['last-train','carbonfox','kanagawa'],default='last-train',help='Desktop and ASCII art preset')
 parser.add_argument('--gap',type=int,default=10,help='Space in logical pixels around tiles, 0 to 48')
 parser.add_argument('--desktop-only',action='store_true',help='Skip workstation, shell and vault provisioning when switching presets')
 parser.add_argument('--shortcuts',action='store_true',help='Print the desktop shortcut list and exit')
+for device in ('mouse','touchpad'):
+    parser.add_argument('--'+device+'-scroll',choices=['natural','traditional','keep'],default='natural',
+                        help='Scrolling direction (default: natural)')
 args = parser.parse_args()
 if args.shortcuts:
-    print('''GNOME 50   |   Last Train Desktop
+    print('''GNOME 50   |   Ares Desktop
 Super + /                  Launcher (arrows, Enter, Escape)
                            Apps, recent files, workspace names, basic arithmetic
 Super + Enter / B / N      Terminal / browser / notes on desktops 1 / 2 / 3
@@ -913,7 +916,7 @@ def install_desktop():
         '.last-train-launcher { background-color: '+base+'; border-radius: 16px; border: 1px solid '+secondary+'; }\n')
     write(root/'files.py',FILE_SEARCH)
     json_save(root/'identity.json',{'bg':base,'accent':accent,'gap':args.gap})
-    json_save(root/'metadata.json',{'uuid':EXT_ID,'name':'Last Train Desktop','description':'Workspace panel, launcher and optional window tiling','shell-version':['50'],'settings-schema':SCHEMA,'version':1})
+    json_save(root/'metadata.json',{'uuid':EXT_ID,'name':'Ares Desktop','description':'Workspace panel, launcher and optional window tiling','shell-version':['50'],'settings-schema':SCHEMA,'version':1})
     shell=settings('org.gnome.shell')
     if not shell:raise RuntimeError('GNOME Shell settings unavailable')
     enabled=shell.get_strv('enabled-extensions')
@@ -923,7 +926,7 @@ def install_desktop():
     if shell.get_boolean('disable-user-extensions'):
         print('User extensions are globally disabled. Enable them in Extensions when ready.')
     print('Sign out and back in to load the desktop extension. Super+/ opens search.')
-print('Desktop identity:',args.identity,' |  Window gap:',args.gap)
+print('Ares desktop identity:',args.identity,' |  Window gap:',args.gap)
 if args.identity=='last-train':
     print('Last Train: 1px coral outlines on the GNOME dock and floating Ghostty windows.')
 if args.preview:
@@ -935,6 +938,53 @@ else:
     attempt('Custom Fastfetch',fetch_style)
     attempt('GNOME desktop controls',install_desktop)
 
+def dock_favorites():
+    folders=[data/'applications',home/'.local/share/flatpak/exports/share/applications',
+             Path('/var/lib/flatpak/exports/share/applications'),Path('/var/lib/snapd/desktop/applications')]
+    folders.extend(Path(p)/'applications' for p in os.getenv('XDG_DATA_DIRS','/usr/local/share:/usr/share').split(':') if p)
+    apps=[
+        ('Ghostty',['com.mitchellh.ghostty.desktop','ghostty.desktop']),
+        ('Firefox',['firefox_firefox.desktop','firefox.desktop','org.mozilla.firefox.desktop','firefox-esr.desktop']),
+        ('Obsidian',['md.obsidian.Obsidian.desktop','obsidian.desktop','obsidian_obsidian.desktop']),
+        ('Files',['org.gnome.Nautilus.desktop']),
+        ('Settings',['org.gnome.Settings.desktop','gnome-control-center.desktop'])]
+    found=[]
+    for label,ids in apps:
+        desktop=next((i for i in ids if any((d/i).is_file() for d in folders)),None)
+        if desktop: found.append(desktop)
+        else: print('No current desktop entry for',label)
+    if args.preview:
+        print('Dock order after installation: Ghostty, Firefox, Obsidian, Files, Settings')
+    elif found:
+        group('org.gnome.shell',{'favorite-apps':found})
+
+def collection():
+    # GNOME reads per-user wallpaper catalogs on opening the Appearance panel.
+    import xml.etree.ElementTree as ET
+    catalog=ET.Element('wallpapers')
+    for key,relpath in scenes.items():
+        picture=data/'backgrounds'/'personal-design'/Path(relpath).name
+        if not picture.is_file() or args.refresh:
+            try:
+                blob=artwork(relpath)
+                validate_picture(blob)
+                put(picture,blob)
+            except Exception as exc:
+                errors.append('Wallpaper '+key)
+                print('Could not refresh',key,exc,file=sys.stderr)
+        if not picture.is_file(): continue
+        item=ET.SubElement(catalog,'wallpaper',deleted='false')
+        for field,value in [('name','Ares · '+key.replace('-',' ').title()),('filename',str(picture)),
+                            ('options','zoom'),('shade_type','solid'),('pcolor','#192334'),('scolor','#192334')]:
+            ET.SubElement(item,field).text=value
+    if len(catalog):
+        output=ET.tostring(catalog,encoding='utf-8',xml_declaration=True)
+        write(data/'gnome-background-properties'/'ares.xml',output)
+        print('Ares wallpapers registered:',len(catalog))
+
+
+if args.preview: print('Would add all five Ares wallpapers to Settings → Appearance and prefer Papirus Dark.')
+else: attempt('GNOME wallpaper collection',collection)
 rel=scenes[args.scene or signature]
 if args.wallpaper:
     path=args.wallpaper.expanduser().resolve()
@@ -942,12 +992,6 @@ if args.wallpaper:
     except Exception as e: parser.error(str(e))
 else:
     path=data/'backgrounds'/'personal-design'/Path(rel).name
-    def load_picture():
-        content=artwork(rel)
-        validate_picture(content)
-        put(path,content)
-    if not path.is_file() or args.refresh:
-        attempt('zattyt/personal-design/'+rel,load_picture)
     if not path.is_file() and not args.preview: path=None
 
 fonts=families()
@@ -963,6 +1007,9 @@ for theme in (yaru+'-dark','Yaru-dark','Adwaita-dark'):
     if (Path('/usr/share/themes')/theme/'gtk-3.0/gtk.css').is_file():
         style['gtk-theme']=theme
         break
+if not args.preview and not any((root/'Papirus-Dark/index.theme').is_file() for root in roots):
+    print('Papirus Dark missing. Keeping an available fallback.',file=sys.stderr)
+    errors.append('Papirus Dark')
 for theme in ('Papirus-Dark',yaru,'Yaru'):
     if any((root/theme/'index.theme').exists() for root in roots):
         style['icon-theme']=theme
@@ -984,9 +1031,14 @@ for key,names,size in [
     else:
         print('Keeping',key,'until available:',names[0])
 group(interface,style)
+dock_favorites()
+for device in ('mouse','touchpad'):
+    direction=getattr(args,device+'_scroll')
+    if direction!='keep':
+        group('org.gnome.desktop.peripherals.'+device,{'natural-scroll':direction=='natural'})
 group(dock,{'dock-position':'LEFT','extend-height':False,'dock-fixed':False,
             'autohide':True,'intellihide':False,'dash-max-icon-size':36,
-            'show-trash':False,'show-mounts':False,'background-color':base,'custom-background-color':True,'background-opacity':0.91,'show-apps-at-top':True})
+            'show-trash':False,'show-mounts':False,'background-color':base,'custom-background-color':True,'transparency-mode':'FIXED','background-opacity':0.91,'show-apps-at-top':True})
 group('org.gnome.shell.extensions.ding',{'show-home':False,'show-trash':False,
                                         'show-volumes':False,'show-network-volumes':False})
 group('org.gnome.mutter',{'center-new-windows':True,'dynamic-workspaces':False,'edge-tiling':True})
