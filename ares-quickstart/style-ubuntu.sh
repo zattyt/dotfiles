@@ -167,7 +167,7 @@ def install_font(name):
     dest=data/'fonts'/'LastTrain'/name
     files={}
     if name=='GoMono Nerd Font Mono':
-        b=fetch('https://github.com/ryanoasis/nerd-fonts/releases/latest/download/GoMono.zip')
+        b=fetch('https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Go-Mono.zip')
         with zipfile.ZipFile(io.BytesIO(b)) as z:
             for f in z.infolist():
                 base=Path(f.filename).name

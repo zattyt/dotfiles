@@ -213,7 +213,12 @@ install_dotfiles() {
     mkdir -p "$font_dir"
     unzip -qo /tmp/GoMono.zip -d "$font_dir"
     rm -f /tmp/GoMono.zip
-    fc-cache -fv >/dev/null
+  fi
+
+  # Refresh just this font directory, including on retries after extraction.
+  if ! fc-cache -f "$font_dir" >/dev/null; then
+    warn "Fontconfig could not refresh the Go Mono cache. Check ownership and write access to ${XDG_CACHE_HOME:-$HOME/.cache}/fontconfig, then retry."
+    return 1
   fi
 
   warn "Next, run style-ubuntu.sh from the Ares quickstart directory."
