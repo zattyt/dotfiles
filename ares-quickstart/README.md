@@ -52,7 +52,7 @@ The base step adds your account to the Docker group, which grants root-level acc
 
 ## Boot, sign-in and lock screen
 
-The full styling command runs [startup/setup.sh](startup/setup.sh) automatically. Keep the `startup/` and `shell/` directories beside the styling script. Use `--skip-startup` to leave Plymouth, GDM and the account picture alone. Switching styles with `--desktop-only` also skips these system changes.
+The full styling command runs [startup/setup.sh](startup/setup.sh) automatically. Keep the `startup/`, `shell/` and `files/` directories beside the styling script. Use `--skip-startup` to leave Plymouth, GDM and the account picture alone. Switching styles with `--desktop-only` also skips these system changes.
 
 - **Boot** uses the Fractured Portrait. Sixteen bands align with Plymouth progress, the eye brightens at the end and the bar tracks progress. The theme supports boot messages, questions and masked password prompts. Ubuntu must have graphical splash enabled. Fast VMs may show only the last frames.
 - **Sign-in** uses the same portrait to the right of GDM’s centered controls, a coral focus outline and the Medallion account picture. Boot and sign-in themes apply system-wide. The avatar applies to the installing user. Automatic login bypasses the greeter.
@@ -126,6 +126,27 @@ Favorites start with the dock pins. The first star change creates a separate lis
 On a stock installation the GNOME app grid moves to **Super + Shift + A**. The installer preserves other custom grid bindings. To return the grid shortcut to its default after disabling the extension, use `gsettings reset org.gnome.shell.keybindings toggle-application-view` or use the broader restore below.
 
 The browser uses the active desktop icon theme for applications. [Phosphor Regular](https://github.com/phosphor-icons/core) category icons and their MIT license are included in the styling script.
+
+## Files and right-click actions
+
+The styling script sets Nautilus to a compact list sorted by name with Size and Modified columns. The desktop-only command also installs this profile. It uses native GNOME controls and the active GTK theme. Sign out and back in after setup so Files loads its Python extension.
+
+Home stays in the native sidebar. Ares keeps existing bookmarks and custom icons. It adds missing bookmarks for the folders below and assigns Papirus icons in the file view. The sidebar may use symbolic icons. Existing projects and repositories stay in place.
+
+| Folder | Icon |
+| --- | --- |
+| Documents | Blue documents |
+| Downloads | Green download |
+| ~/Projects | Orange code |
+| dotfiles checkout | Red GitHub |
+| ~/Documents/localVault | Violet notes |
+| Screenshots under Pictures | Teal pictures |
+
+Right-click a local folder or its background for **Open in Ghostty**. **Open in Neovim** opens one file or folder in Ghostty. **Copy Absolute Path** supports multiple selections, one path per line.
+
+The **Ares** submenu offers Copy Filename, Create Markdown Note, Open in Obsidian, Calculate SHA-256 and Compress to Archive according to the selection. New notes open in Neovim as `Untitled.md` with a number appended if needed. Obsidian opens Markdown files by absolute path and requires a vault it can access. SHA-256 runs in the background and copies the result. Compression uses the built-in Files dialog. Remote locations retain the stock menu.
+
+Undo restores saved view preferences, removes Ares-added bookmarks and clears unchanged Ares icons. It removes the installed menu provider if unmodified and keeps created folders and notes.
 
 ## Recovery
 

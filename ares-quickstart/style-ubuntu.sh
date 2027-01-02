@@ -3,7 +3,7 @@
 set -eu
 export ARES_STARTUP_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/startup"
 exec /usr/bin/python3 - "$@" <<'PY'
-import argparse, json, os, shutil, subprocess, sys
+import argparse, json, os, runpy, shutil, subprocess, sys
 from pathlib import Path
 from gi.repository import Gio, GLib
 
@@ -95,7 +95,10 @@ def save(data):
     tmp.replace(state)
 
 startup=Path(os.environ['ARES_STARTUP_DIR'])/'setup.sh'
+files_profile=startup.parent.parent/'files/workbench.py'
 if args.undo:
+    if (state.parent/'files.json').exists():
+        runpy.run_path(str(files_profile))['undo']()
     if not args.skip_startup and Path('/var/lib/ares-startup/active').is_file():
         subprocess.run(['bash',startup,'undo'],check=True)
     if not state.exists():
@@ -228,7 +231,6 @@ def validate_picture(b):
     loader.close()
     if not loader.get_pixbuf(): raise ValueError('Cannot decode wallpaper')
 
-import runpy
 if not startup.with_name('branding.py').is_file():
     sys.exit('Keep the startup directory next to style-ubuntu.sh in the Ares checkout.')
 branding=runpy.run_path(str(startup.with_name('branding.py')))
@@ -1212,6 +1214,9 @@ def fetch_style():
     else:raise RuntimeError('fastfetch is missing. Configuration is saved.')
 def visuals():
     packages=[]
+    installed=subprocess.run(['dpkg-query','-W','-f=${Status}','python3-nautilus'],
+                             text=True,capture_output=True)
+    if installed.stdout.strip()!='install ok installed': packages.append('python3-nautilus')
     if not shutil.which('fastfetch'): packages.append('fastfetch')
     if not Path('/usr/share/icons/Papirus-Dark/index.theme').exists(): packages.append('papirus-icon-theme')
     if not shutil.which('glib-compile-schemas'): packages.append('libglib2.0-bin')
@@ -1296,6 +1301,15 @@ else:
     attempt('Appearance packages',visuals)
     attempt('Custom Fastfetch',fetch_style)
     attempt('GNOME desktop controls',install_desktop)
+
+if args.preview:
+    print('Would configure compact Files lists, Papirus folders, bookmarks and Ares context actions.')
+else:
+    attempt('Ares Files',lambda: runpy.run_path(str(files_profile))['apply']())
+group('org.gnome.nautilus.preferences',{'default-folder-viewer':'list-view',
+    'default-sort-order':'name','default-sort-in-reverse-order':False})
+group('org.gnome.nautilus.list-view',{'default-zoom-level':'small',
+    'default-visible-columns':['name','size','date_modified']})
 
 def dock_favorites():
     folders=[data/'applications',home/'.local/share/flatpak/exports/share/applications',
