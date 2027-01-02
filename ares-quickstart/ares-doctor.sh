@@ -328,6 +328,21 @@ try:
 except (KeyError, TypeError, ValueError):
     page_ok = False
 check(page_ok, "Firefox homepage file (Snap-visible)", "expected a non-hidden local file inside the home directory")
+if page_ok:
+    try:
+        is_ares = "<title>Ares · Start</title>" in local_page.read_text(encoding="utf-8")
+    except OSError:
+        is_ares = False
+    check(is_ares, "Ares local homepage")
+policy_bookmarks = policy.get("policies", {}).get("Bookmarks", [])
+if isinstance(policy_bookmarks, list):
+    toolbar = [b for b in policy_bookmarks if isinstance(b, dict) and b.get("Placement") == "toolbar"]
+    check(len(toolbar) == 8 and all(b.get("Title") == "" for b in toolbar), "Firefox icon-only toolbar policy", "actual favicons may populate after visiting sites")
+    menu = [b for b in policy_bookmarks if isinstance(b, dict) and b.get("Placement") == "menu" and b.get("Title")]
+    check(bool(menu), "Firefox named bookmarks menu policy", f"{len(menu)} named entries")
+else:
+    report("FAIL", "Firefox bookmarks policy", "missing or invalid")
+
 check(Path("/usr/share/wordlists/rockyou.txt").is_file() and Path("/usr/share/wordlists/rockyou.txt.gz").is_file(), "RockYou wordlist files")
 check(any(p.is_dir() for p in (Path("/usr/share/wordlists/seclists"), Path("/usr/share/wordlists/SecLists"), Path("/usr/share/seclists"))), "SecLists directory")
 for name in ("dirb", "dirbuster", "dnsmap.txt", "fasttrack.txt", "fern-wifi"):

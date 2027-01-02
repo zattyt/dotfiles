@@ -4,7 +4,7 @@ set -euo pipefail
 # ==============================================================================
 # Modular Ubuntu Lab Package Setup
 # Run install-ubuntu-workstation.sh --all first for shared dependencies.
-# Covers: Additional base packages, Browser (Xen + Kali),
+# Covers: Additional base packages, desktop apps, Browser (Ares + Kali),
 #         OSCP/OSEP (incl. Burp & BloodHound CE), hacking-lab, OSWP, Reversing
 # ==============================================================================
 
@@ -12,9 +12,12 @@ OPT_DIR="/opt/tools"
 TRANSFER_DIR="/opt/transfer"
 WORDLIST_DIR="/usr/share/wordlists"
 LOCAL_BIN="$HOME/.local/bin"
-XEN_HOMEPAGE_DIR="$HOME/Documents/Ares/Firefox"
+HOMEPAGE_DIR="$HOME/Documents/Ares/Firefox"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+STATE_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/ares/lab-next-stage"
 
 DO_BASE=false
+DO_DESKTOP_APPS=false
 DO_BROWSER=false
 DO_OSCP=false
 DO_HACKING_LAB=false
@@ -32,10 +35,15 @@ Usage: $0 [OPTIONS]
 Prerequisite: install-ubuntu-workstation.sh --all
 
 Options:
-  --all           Install all remaining lab packages and browser configuration
+  --all           Install all remaining packages and browser configuration (checkpoints each stage)
+  --resume        Resume a previously checkpointed full installation
+  --resume-from STAGE  Start from a named stage, then continue through remaining stages
+  --plan          Show the selected stages without installing or changing anything
+  --desktop-apps  Install Tree-sitter CLI and native 1Password
   --base          Additional base packages (shared dependencies are in the workstation script)
   --dotfiles      Deprecated no-op; use the workstation script instead
-  --browser       Firefox setup: Xen (hacking-lab) homepage + Kali bookmarks
+  --browser       Firefox setup: Ares homepage + icon toolbar and categorized bookmarks
+  --reset-browser-bookmarks  Clear only policy-generated bookmarks on next Firefox start
   --oscp          OSCP & OSEP stack (incl. Burp Suite, BloodHound CE, wordlists, transfer binaries)
   --hacking-lab   Modern web, API & cloud tools from haccer/hacking-lab
   --oswp          Wireless auditing tools (local hardware practice)
@@ -43,7 +51,12 @@ Options:
   -h, --help      Show this help message
 
 Example:
-  $0 --base --browser --oscp
+  $0 --base --desktop-apps --browser --oscp
+  $0 --resume-from oscp-ruby --plan
+  $0 --resume-from oscp-ruby
+
+Stages: base, desktop-apps, browser, oscp-core, oscp-ruby, oscp-extras,
+        oscp-bloodhound, oscp-wordlists, oscp-transfer, hacking-lab, oswp, reversing
 EOF
   exit 0
 }
@@ -89,37 +102,39 @@ install_base() {
     openvpn "$rdp_package" socat netcat-traditional proxychains4 sshuttle
 }
 
-# --- 2. Firefox: Xen Homepage + Kali Bookmarks --------------------------------
-install_browser_config() {
-  log "Configuring Firefox with Xen (hacking-lab) homepage and Kali bookmarks..."
+# --- Desktop applications ----------------------------------------------------
+install_desktop_apps() {
+  log "Installing Tree-sitter CLI and 1Password..."
+  bash "$SCRIPT_DIR/install-tree-sitter.sh"
+  bash "$SCRIPT_DIR/install-1password.sh"
+}
 
-  # 1) Install the exact upstream page in a non-hidden home directory.
-  # Strictly confined Firefox Snap cannot normally read ~/.local/share.
-  local HOMEPAGE_FILE HOMEPAGE_URL page_tmp
-  mkdir -p "$XEN_HOMEPAGE_DIR"
-  HOMEPAGE_FILE="$XEN_HOMEPAGE_DIR/home.html"
-  page_tmp="$(mktemp "$XEN_HOMEPAGE_DIR/.home.XXXXXXXX")"
-  if ! curl -fsSL --retry 2 https://raw.githubusercontent.com/haccer/hacking-lab/main/theme/home.html -o "$page_tmp"; then
-    rm -f "$page_tmp"
-    warn "Could not download Xen homepage; keeping existing Firefox policy."
+# --- 2. Firefox: Ares homepage and bookmarks ---------------------------------
+install_browser_config() {
+  log "Configuring Firefox with the Ares homepage and categorized bookmarks..."
+
+  # Build a local page in a non-hidden directory readable by Firefox Snap.
+  local HOMEPAGE_URL build_dir wallpaper emblem ARES_BOOKMARKS
+  mkdir -p "$HOMEPAGE_DIR"
+  build_dir="$(mktemp -d)"
+  wallpaper="$SCRIPT_DIR/../personal-design/examples/Last-Train.png"
+  if [[ ! -f "$wallpaper" ]]; then
+    wallpaper="${XDG_DATA_HOME:-$HOME/.local/share}/backgrounds/personal-design/Last-Train.png"
+  fi
+  emblem="$SCRIPT_DIR/startup/medallion.png"
+  if ! python3 -B "$SCRIPT_DIR/homepage/build.py" --output "$build_dir" --wallpaper "$wallpaper" --emblem "$emblem"; then
+    rm -rf -- "$build_dir"
+    warn "Could not generate Ares homepage; keeping existing Firefox policy."
     return 1
   fi
-  if ! HOMEPAGE_URL="$(python3 - "$page_tmp" "$HOMEPAGE_FILE" <<'PY'
-from pathlib import Path
-import sys
-source, target = map(Path, sys.argv[1:])
-html = source.read_text()
-if "<html" not in html.lower():
-    sys.exit("Unexpected homepage response")
-source.write_text(html.replace("__HOME__", str(Path.home())))
-source.replace(target)
-print(target.as_uri())
-PY
-  )"; then
-    rm -f "$page_tmp"
-    return 1
-  fi
-  log "Installed Xen homepage: $HOMEPAGE_URL"
+  install -m 0644 "$build_dir/home.html" "$HOMEPAGE_DIR/home.html"
+  for asset in last-train.png ares.png; do
+    if [[ -f "$build_dir/$asset" ]]; then install -m 0644 "$build_dir/$asset" "$HOMEPAGE_DIR/$asset"; fi
+  done
+  ARES_BOOKMARKS="$(cat "$build_dir/bookmarks.json")"
+  rm -rf -- "$build_dir"
+  HOMEPAGE_URL="$(python3 -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).as_uri())' "$HOMEPAGE_DIR/home.html")"
+  log "Installed Ares homepage: $HOMEPAGE_URL"
 
   # 2) Fetch Kali's official Firefox policies.json bookmarks (with fallback)
   KALI_POLICIES_TMP="/tmp/kali-policies.json"
@@ -148,6 +163,7 @@ PY
   jq -n \
     --arg url "$HOMEPAGE_URL" \
     --argjson bookmarks "$KALI_BOOKMARKS" \
+    --argjson ares "$ARES_BOOKMARKS" \
     '{
       policies: {
         Homepage: {
@@ -156,7 +172,9 @@ PY
           StartPage: "homepage"
         },
         DisplayBookmarksToolbar: "always",
-        Bookmarks: $bookmarks
+        Bookmarks: (($ares + ($bookmarks | map(.Placement = "menu"))) |
+          reduce .[] as $entry ([]; if any(.[]; (.URL | if test("^https?://[^/?#]+$") then . + "/" else . end) ==
+            ($entry.URL | if test("^https?://[^/?#]+$") then . + "/" else . end)) then . else . + [$entry] end))
       }
     }' | sudo tee /etc/firefox/policies/policies.json >/dev/null
 
@@ -266,9 +284,22 @@ install_oscp_osep() {
     install -m 0755 "$OPT_DIR/nxcspray/nxcspray" "$LOCAL_BIN/nxcspray"
   fi
 
-  # Ruby gems
-  sudo gem install evil-winrm wpscan
+}
 
+# Separate resume boundary: the preceding core packages are already installed.
+install_oscp_ruby() {
+  log "Installing missing Ruby gem applications..."
+  local gem_name
+  for gem_name in evil-winrm wpscan; do
+    if command -v "$gem_name" >/dev/null; then
+      log "$gem_name already available; skipping."
+    else
+      sudo gem install "$gem_name" --no-document
+    fi
+  done
+}
+
+install_oscp_extras() {
   # Responder, krbrelayx, Donut, Sliver
   [[ -d "$OPT_DIR/Responder" ]] || git clone --depth 1 https://github.com/lgandx/Responder.git "$OPT_DIR/Responder"
   [[ -d "$OPT_DIR/krbrelayx" ]] || git clone --depth 1 https://github.com/dirkjanm/krbrelayx.git "$OPT_DIR/krbrelayx"
@@ -280,6 +311,9 @@ install_oscp_osep() {
     curl -fsSL https://sliver.sh/install | sudo bash
   fi
 
+}
+
+install_oscp_bloodhound() {
   # BloodHound CE: download, start, capture initial password, add 'bhce' helper
   log "Setting up BloodHound CE via Docker Compose..."
   mkdir -p "$OPT_DIR/bloodhound-ce"
@@ -308,9 +342,15 @@ esac
 EOF
   chmod +x "$LOCAL_BIN/bhce"
 
+}
+
+install_oscp_wordlists() {
   # Kali-style wordlist data; no Kali binary packages or APT sources.
   bash "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/wordlists/install.sh"
 
+}
+
+install_oscp_transfer() {
   # Target-Side Transfer Binaries (/opt/transfer)
   log "Downloading target-side PrivEsc & AD binaries to $TRANSFER_DIR..."
   curl -fsSL https://github.com/peass-ng/PEASS-ng/releases/latest/download/linpeas.sh -o "$TRANSFER_DIR/linpeas.sh"
@@ -422,36 +462,118 @@ install_reversing() {
   warn "MobSF: run via Docker -> docker run -it --rm -p 8000:8000 opensecurity/mobile-security-framework-mobsf:latest"
 }
 
-# --- Argument Parsing ---------------------------------------------------------
+# --- Argument Parsing and checkpointed stages --------------------------------
 [[ $# -eq 0 ]] && usage
 
+all=false
+resume=false
+reset_bookmarks=false
+plan_only=false
+resume_from=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --all)         DO_BASE=true; DO_BROWSER=true; DO_OSCP=true; DO_HACKING_LAB=true; DO_OSWP=true; DO_REVERSING=true ;;
-    --base)        DO_BASE=true ;;
-    --dotfiles)    warn "Dotfiles dependencies are now installed by install-ubuntu-workstation.sh --all." ;;
-    --browser)     DO_BROWSER=true ;;
-    --oscp)        DO_OSCP=true ;;
+    --all) all=true ;;
+    --resume) resume=true ;;
+    --resume-from)
+      if [[ $# -lt 2 || "$2" == --* || -z "$2" ]]; then warn "--resume-from needs a stage name"; exit 2; fi
+      resume_from="$2"; shift ;;
+    --plan) plan_only=true ;;
+    --base) DO_BASE=true ;;
+    --desktop-apps) DO_DESKTOP_APPS=true ;;
+    --dotfiles) warn "Dotfiles dependencies are now installed by install-ubuntu-workstation.sh --all." ;;
+    --browser) DO_BROWSER=true ;;
+    --reset-browser-bookmarks) reset_bookmarks=true ;;
+    --oscp) DO_OSCP=true ;;
     --hacking-lab) DO_HACKING_LAB=true ;;
-    --oswp)        DO_OSWP=true ;;
-    --reversing)   DO_REVERSING=true ;;
-    -h|--help)     usage ;;
-    *)             echo "Unknown option: $1"; usage ;;
+    --oswp) DO_OSWP=true ;;
+    --reversing) DO_REVERSING=true ;;
+    -h|--help) usage ;;
+    *) warn "Unknown option: $1"; exit 2 ;;
   esac
   shift
 done
 
-if ! $DO_BASE && ! $DO_BROWSER && ! $DO_OSCP && ! $DO_HACKING_LAB && ! $DO_OSWP && ! $DO_REVERSING; then
+if $reset_bookmarks; then
+  if $all || $resume || [[ -n "$resume_from" ]] || $DO_BASE || $DO_DESKTOP_APPS || $DO_BROWSER || $DO_OSCP || $DO_HACKING_LAB || $DO_OSWP || $DO_REVERSING; then
+    warn "Run --reset-browser-bookmarks separately."; exit 2
+  fi
+  if $plan_only; then printf '%s\n' "Clear policy-managed bookmarks only; Firefox must restart once."; exit 0; fi
+  policy=/etc/firefox/policies/policies.json
+  if [[ ! -r "$policy" ]]; then warn "No readable Firefox policy to reset."; exit 1; fi
+  # Mozilla's Bookmarks policy interprets an empty array as removing bookmarks
+  # inserted by that policy. Do not write to profile databases or personal bookmarks.
+  updated="$(jq -e 'if (.policies | type) == "object" then .policies.Bookmarks = [] else error("Invalid Firefox policy") end' "$policy")"
+  printf '%s\n' "$updated" | sudo tee "$policy" >/dev/null
+  printf '%s\n' "Fully quit and reopen Firefox once to apply the reset, then run --browser and restart Firefox again."
   exit 0
 fi
 
-ensure_dirs
-$DO_BASE        && install_base
-$DO_BROWSER     && install_browser_config
-$DO_OSCP        && install_oscp_osep
-$DO_HACKING_LAB && install_hacking_lab
-$DO_OSWP        && install_oswp
-$DO_REVERSING   && install_reversing
+stages=(base desktop-apps browser oscp-core oscp-ruby oscp-extras oscp-bloodhound oscp-wordlists oscp-transfer hacking-lab oswp reversing)
+functions=(install_base install_desktop_apps install_browser_config install_oscp_osep install_oscp_ruby install_oscp_extras install_oscp_bloodhound install_oscp_wordlists install_oscp_transfer install_hacking_lab install_oswp install_reversing)
 
+checkpoint=false
+if $all || $resume || [[ -n "$resume_from" ]]; then
+  if { $all && { $resume || [[ -n "$resume_from" ]]; }; } || { $resume && [[ -n "$resume_from" ]]; } ||
+     $DO_BASE || $DO_DESKTOP_APPS || $DO_BROWSER || $DO_OSCP || $DO_HACKING_LAB || $DO_OSWP || $DO_REVERSING; then
+    warn "Use --all, --resume, or --resume-from alone (optionally with --plan)."
+    exit 2
+  fi
+  checkpoint=true
+  if $resume; then
+    if [[ ! -s "$STATE_FILE" ]]; then warn "No checkpoint found. Use --resume-from STAGE for older interrupted installs."; exit 1; fi
+    read -r resume_from < "$STATE_FILE"
+  fi
+  if $all; then resume_from=base; fi
+fi
+
+selected=()
+if $checkpoint; then
+  found=false
+  for idx in "${!stages[@]}"; do
+    if [[ "${stages[idx]}" == "$resume_from" ]]; then found=true; fi
+    if $found; then selected+=("$idx"); fi
+  done
+  if ! $found; then warn "Unknown resume stage: $resume_from"; exit 2; fi
+else
+  for idx in "${!stages[@]}"; do
+    case "${stages[idx]}" in
+      base) if $DO_BASE; then selected+=("$idx"); fi ;;
+      desktop-apps) if $DO_DESKTOP_APPS; then selected+=("$idx"); fi ;;
+      browser) if $DO_BROWSER; then selected+=("$idx"); fi ;;
+      oscp-*) if $DO_OSCP; then selected+=("$idx"); fi ;;
+      hacking-lab) if $DO_HACKING_LAB; then selected+=("$idx"); fi ;;
+      oswp) if $DO_OSWP; then selected+=("$idx"); fi ;;
+      reversing) if $DO_REVERSING; then selected+=("$idx"); fi ;;
+    esac
+  done
+fi
+if (( ${#selected[@]} == 0 )); then exit 0; fi
+printf 'Selected stages:\n'
+for idx in "${selected[@]}"; do printf '  %s\n' "${stages[idx]}"; done
+if $plan_only; then exit 0; fi
+
+ensure_dirs
+# A stage is recorded before it runs. A failed or interrupted stage is retried,
+# while every earlier stage is skipped. Individual profiles do not replace an
+# existing full-install checkpoint.
+write_checkpoint() {
+  local stage="$1" temp
+  mkdir -p "$(dirname -- "$STATE_FILE")"
+  temp="$(mktemp "$(dirname -- "$STATE_FILE")/.lab-next.XXXXXXXX")"
+  printf '%s\n' "$stage" > "$temp"
+  mv -f -- "$temp" "$STATE_FILE"
+}
+current_stage=""
+set -E
+trap 'rc=$?; printf "\nStage %s failed at line %s (exit %s).\n" "$current_stage" "$LINENO" "$rc" >&2; if $checkpoint; then printf "Resume with: bash %s --resume\n" "$0" >&2; fi; exit "$rc"' ERR
+for idx in "${selected[@]}"; do
+  current_stage="${stages[idx]}"
+  if $checkpoint; then write_checkpoint "$current_stage"; fi
+  log "Stage: $current_stage"
+  "${functions[idx]}"
+  log "Completed: $current_stage"
+done
+trap - ERR
+if $checkpoint; then rm -f -- "$STATE_FILE"; fi
 log "Done! Log out/in for Docker group membership, restart Firefox, and verify PATH includes:"
 echo '  export PATH="$HOME/.local/bin:$HOME/go/bin:$HOME/.cargo/bin:$PATH"'

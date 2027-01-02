@@ -1,0 +1,344 @@
+{
+  "groups": [
+    {
+      "name": "Bug bounties",
+      "id": "bounties",
+      "links": [
+        {
+          "name": "HackerOne",
+          "url": "https://hackerone.com/opportunities/all",
+          "description": "Vulnerability disclosure programs"
+        },
+        {
+          "name": "Bugcrowd",
+          "url": "https://bugcrowd.com/engagements",
+          "description": "Public bounty programs"
+        },
+        {
+          "name": "Intigriti",
+          "url": "https://www.intigriti.com/researchers/bug-bounty-programs",
+          "description": "European bounty platform"
+        },
+        {
+          "name": "YesWeHack",
+          "url": "https://yeswehack.com/programs",
+          "description": "Disclosure and bounty programs"
+        },
+        {
+          "name": "Google Bug Hunters",
+          "url": "https://bughunters.google.com",
+          "description": "Google vulnerability rewards"
+        },
+        {
+          "name": "huntr",
+          "url": "https://huntr.com",
+          "description": "AI and open-source rewards"
+        },
+        {
+          "name": "Immunefi",
+          "url": "https://immunefi.com/bug-bounty/",
+          "description": "Web3 security rewards"
+        },
+        {
+          "name": "Sherlock",
+          "url": "https://audits.sherlock.xyz/contests",
+          "description": "Smart contract audit contests"
+        },
+        {
+          "name": "Microsoft",
+          "url": "https://www.microsoft.com/en-us/msrc/bounty",
+          "description": "Microsoft security rewards"
+        }
+      ]
+    },
+    {
+      "name": "Practice",
+      "id": "practice",
+      "links": [
+        {
+          "name": "PortSwigger labs",
+          "url": "https://portswigger.net/web-security",
+          "description": "Web Security Academy"
+        },
+        {
+          "name": "TryHackMe",
+          "url": "https://tryhackme.com",
+          "description": "Guided security learning"
+        },
+        {
+          "name": "Hack The Box",
+          "url": "https://www.hackthebox.com",
+          "description": "Hands-on virtual labs"
+        },
+        {
+          "name": "OverTheWire",
+          "url": "https://overthewire.org/wargames/bandit/",
+          "description": "Linux wargames"
+        },
+        {
+          "name": "pwn.college",
+          "url": "https://pwn.college",
+          "description": "Computer security education"
+        },
+        {
+          "name": "CTFtime",
+          "url": "https://ctftime.org",
+          "description": "CTF calendar and teams"
+        },
+        {
+          "name": "Ethernaut",
+          "url": "https://ethernaut.openzeppelin.com",
+          "description": "Smart contract puzzles"
+        },
+        {
+          "name": "Damn Vulnerable DeFi",
+          "url": "https://www.damnvulnerabledefi.xyz",
+          "description": "DeFi security exercises"
+        },
+        {
+          "name": "CloudFoxable",
+          "url": "https://cloudfoxable.bishopfox.com",
+          "description": "AWS practice exercises"
+        }
+      ]
+    },
+    {
+      "name": "Cheat sheets",
+      "id": "cheats",
+      "links": [
+        {
+          "name": "HackTricks",
+          "url": "https://hacktricks.wiki/en/index.html",
+          "description": "Security reference handbook"
+        },
+        {
+          "name": "PayloadsAllTheThings",
+          "url": "https://swisskyrepo.github.io/PayloadsAllTheThings/",
+          "description": "Web security reference"
+        },
+        {
+          "name": "InternalAllTheThings",
+          "url": "https://swisskyrepo.github.io/InternalAllTheThings/",
+          "description": "Internal network reference"
+        },
+        {
+          "name": "GTFOBins",
+          "url": "https://gtfobins.org",
+          "description": "Linux binary reference"
+        },
+        {
+          "name": "LOLBAS",
+          "url": "https://lolbas-project.github.io",
+          "description": "Windows binary reference"
+        },
+        {
+          "name": "WADComs",
+          "url": "https://wadcoms.github.io",
+          "description": "Active Directory reference"
+        },
+        {
+          "name": "XSS payloads",
+          "url": "https://portswigger.net/web-security/cross-site-scripting/cheat-sheet",
+          "description": "XSS reference"
+        },
+        {
+          "name": "OWASP cheat sheets",
+          "url": "https://cheatsheetseries.owasp.org",
+          "description": "Secure development guidance"
+        },
+        {
+          "name": "Hacking the Cloud",
+          "url": "https://hackingthe.cloud",
+          "description": "Cloud security reference"
+        }
+      ]
+    },
+    {
+      "name": "Exploits and news",
+      "id": "news",
+      "links": [
+        {
+          "name": "Exploit-DB",
+          "url": "https://www.exploit-db.com",
+          "description": "Public vulnerability database"
+        },
+        {
+          "name": "NVD",
+          "url": "https://nvd.nist.gov/vuln/search",
+          "description": "NIST vulnerability catalog"
+        },
+        {
+          "name": "Known exploited bugs",
+          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+          "description": "CISA KEV catalog"
+        },
+        {
+          "name": "GitHub advisories",
+          "url": "https://github.com/advisories",
+          "description": "Open-source advisories"
+        },
+        {
+          "name": "OSV",
+          "url": "https://osv.dev",
+          "description": "Open-source vulnerability database"
+        },
+        {
+          "name": "Hacktivity",
+          "url": "https://hackerone.com/hacktivity/overview",
+          "description": "Disclosed security reports"
+        },
+        {
+          "name": "PortSwigger Research",
+          "url": "https://portswigger.net/research",
+          "description": "Web security research"
+        },
+        {
+          "name": "Project Zero",
+          "url": "https://projectzero.google",
+          "description": "Google security research"
+        },
+        {
+          "name": "Aikido Intel",
+          "url": "https://intel.aikido.dev",
+          "description": "Package malware intelligence"
+        }
+      ]
+    },
+    {
+      "name": "Look up a target",
+      "id": "targets",
+      "links": [
+        {
+          "name": "Shodan",
+          "url": "https://www.shodan.io",
+          "description": "Internet exposure search"
+        },
+        {
+          "name": "crt.sh",
+          "url": "https://crt.sh",
+          "description": "Certificate transparency"
+        },
+        {
+          "name": "Wayback Machine",
+          "url": "https://web.archive.org",
+          "description": "Archived websites"
+        },
+        {
+          "name": "urlscan.io",
+          "url": "https://urlscan.io",
+          "description": "Website scan reports"
+        },
+        {
+          "name": "DNSDumpster",
+          "url": "https://dnsdumpster.com",
+          "description": "DNS research"
+        },
+        {
+          "name": "VirusTotal",
+          "url": "https://www.virustotal.com",
+          "description": "File and URL reputation"
+        },
+        {
+          "name": "GreyNoise",
+          "url": "https://viz.greynoise.io",
+          "description": "Internet scanning context"
+        },
+        {
+          "name": "Etherscan",
+          "url": "https://etherscan.io",
+          "description": "Ethereum explorer"
+        },
+        {
+          "name": "GrayHatWarfare",
+          "url": "https://buckets.grayhatwarfare.com",
+          "description": "Cloud storage search"
+        }
+      ]
+    },
+    {
+      "name": "Everyday tools",
+      "id": "tools",
+      "links": [
+        {
+          "name": "CyberChef",
+          "url": "https://gchq.github.io/CyberChef/",
+          "description": "Data transforms and encoding"
+        },
+        {
+          "name": "Reverse shells",
+          "url": "https://www.revshells.com",
+          "description": "Shell reference utility"
+        },
+        {
+          "name": "CrackStation",
+          "url": "https://crackstation.net",
+          "description": "Hash lookup service"
+        },
+        {
+          "name": "Hashcat modes",
+          "url": "https://hashcat.net/wiki/doku.php?id=example_hashes",
+          "description": "Hash format reference"
+        },
+        {
+          "name": "regex101",
+          "url": "https://regex101.com",
+          "description": "Regular expression testing"
+        },
+        {
+          "name": "explainshell",
+          "url": "https://explainshell.com",
+          "description": "Shell command documentation"
+        },
+        {
+          "name": "webhook.site",
+          "url": "https://webhook.site",
+          "description": "HTTP request inspection"
+        },
+        {
+          "name": "MITRE ATT&CK",
+          "url": "https://attack.mitre.org",
+          "description": "Threat behavior knowledge base"
+        },
+        {
+          "name": "Semgrep rules",
+          "url": "https://semgrep.dev/explore",
+          "description": "Static analysis rules"
+        }
+      ]
+    }
+  ],
+  "toolbar": [
+    {
+      "name": "Hack The Box",
+      "url": "https://www.hackthebox.com"
+    },
+    {
+      "name": "OffSec",
+      "url": "https://www.offsec.com/"
+    },
+    {
+      "name": "PortSwigger",
+      "url": "https://portswigger.net/web-security"
+    },
+    {
+      "name": "TryHackMe",
+      "url": "https://tryhackme.com"
+    },
+    {
+      "name": "HackTricks",
+      "url": "https://hacktricks.wiki/en/index.html"
+    },
+    {
+      "name": "CyberChef",
+      "url": "https://gchq.github.io/CyberChef/"
+    },
+    {
+      "name": "GitHub",
+      "url": "https://github.com/"
+    },
+    {
+      "name": "Kali",
+      "url": "https://www.kali.org/"
+    }
+  ]
+}

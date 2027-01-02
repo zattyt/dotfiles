@@ -75,6 +75,23 @@ bash ares-quickstart/install_packages.sh --all
 
 Run this after the workstation installer. It installs the remaining packages and Firefox customization without repeating the shared runtime, compiler, CLI or dotfiles installation. Use `--help` to see the individual profiles if you only want a subset. The old `--dotfiles` option is a no-op; that work belongs to Step 2. Docker's boot policy remains under the workstation script's control. Docker may start when requested during installation.
 
+Full runs checkpoint each stage in `~/.local/state/ares/lab-next-stage` (or `$XDG_STATE_HOME`). After an interrupted full run, use:
+
+```bash
+bash ares-quickstart/install_packages.sh --resume
+```
+
+For an installation interrupted before checkpointing was introduced, choose the first unfinished stage explicitly. For example, if the core OSCP packages were installed but the Ruby gem step failed:
+
+```bash
+bash ares-quickstart/install_packages.sh --resume-from oscp-ruby --plan
+bash ares-quickstart/install_packages.sh --resume-from oscp-ruby
+```
+
+This skips the earlier stages and continues through the remaining ones. A future failure records the current stage; retry it with `--resume`. The failed stage itself may repeat work. Independent profiles such as `--desktop-apps` or `--browser` do not change a saved full-run checkpoint.
+
+Install only the new desktop packages with `bash ares-quickstart/install_packages.sh --desktop-apps`. This includes Tree-sitter CLI 0.26.1+ and native 1Password.
+
 ### 4. Preview the desktop settings
 
 ```bash
@@ -93,7 +110,7 @@ The styling script sets up Files, Olympus and the startup artwork automatically.
 
 ### 6. Reboot and verify
 
-Reboot the guest and sign in. Olympus should open once. Launch Neovim from Ghostty while online to initialize plugins, then confirm Obsidian opens `~/Documents/localVault`. Ubuntu tmux 3.6 uses a temporary Yazi window instead of a floating pane; the shared config retains floating panes on tmux 3.7+. The workstation installs Tree-sitter CLI 0.26.1 or newer, plus native 1Password (signed APT repository on AMD64; vendor-signed tarball on ARM64). ARM64 tarball installs do not receive APT-managed updates. Sign in manually after setup. The Firefox homepage is installed under `~/Documents/Ares/Firefox/home.html` to allow access from the confined Firefox Snap.
+Reboot the guest and sign in. Olympus should open once. Launch Neovim from Ghostty while online to initialize plugins, then confirm Obsidian opens `~/Documents/localVault`. Ubuntu tmux 3.6 uses a temporary Yazi window instead of a floating pane; the shared config retains floating panes on tmux 3.7+. The package installer installs Tree-sitter CLI 0.26.1 or newer, plus native 1Password (signed APT repository on AMD64; vendor-signed tarball on ARM64). ARM64 tarball installs do not receive APT-managed updates. Sign in manually after setup. The Ares Firefox homepage is installed under `~/Documents/Ares/Firefox/home.html` to allow access from the confined Firefox Snap.
 
 Run the read-only post-install audit from the repository root, as your normal desktop user:
 
@@ -103,6 +120,24 @@ bash ares-quickstart/ares-doctor.sh
 
 The doctor checks the workstation packages and PATH, dotfile links and shell plugin revisions, login shell and Docker socket policy, Obsidian vault registration, GNOME assets and preferences, startup theme, Olympus, and lab package/file presence. It supports both ARM64 and AMD64. It does not install, repair, download, start applications, contact Docker, or require sudo. A missing required check produces `FAIL` and exit status 1; `WARN` indicates a default preference, optional dependency, or session discrepancy; `SKIP` indicates a manual or non-applicable check. Exit status 0 means no required checks failed, not that all apps have been functionally tested. Run from a GNOME terminal after reboot for the live desktop checks. Check boot/login rendering, window management, and first-time Neovim plugin initialization manually.
 
+## Firefox homepage and bookmarks
+
+The local Ares dashboard has six resource categories, an offline link search (press `/` to focus), and an optional Last Train banner from the personal-design checkout. Edit [homepage/resources.json](homepage/resources.json) to curate its links and icon-only toolbar; the full named collection, excluding the toolbar's quick-access URLs, goes into the regular bookmarks menu. Legacy Kali bookmarks also go into the menu. Firefox may show generic icons until the corresponding sites have been visited.
+
+On a fresh install, `--all` creates this configuration. For an existing browser that already has the earlier policy-generated bookmarks, Firefox matches them by URL and won't relocate them merely because the policy has changed. Run:
+
+```bash
+bash ares-quickstart/install_packages.sh --reset-browser-bookmarks
+```
+
+Fully quit and reopen Firefox once. This clears only bookmarks added through the Bookmarks policy; personal bookmarks and profile files are left alone. Then run:
+
+```bash
+bash ares-quickstart/install_packages.sh --browser
+```
+
+Restart Firefox once more. The toolbar shows eight unnamed quick links, and the menu contains the named categories. The new page keeps the same 54 resources as the original Xen dashboard; CyberChef uses its public website rather than Xen's lab-specific local file.
+
 ## What changes
 
 | Script | Scope |
@@ -110,7 +145,7 @@ The doctor checks the workstation packages and PATH, dotfile links and shell plu
 | [bootstrap.sh](bootstrap.sh) | Downloadable entry point; prepares the permanent checkout, authenticates for the private submodule when needed, and launches setup. |
 | [setup.sh](setup.sh) | First-boot entry point; runs the three installers in order and stops on failure. |
 | [install-ubuntu-workstation.sh](install-ubuntu-workstation.sh) | `--base` installs compilers, runtimes and Docker. `--dotfiles` installs command-line dependencies and fonts. `--all` runs both in order. |
-| [install_packages.sh](install_packages.sh) | Installs additional lab packages and Firefox customization. Requires the workstation setup first. Does not change Docker's startup policy. |
+| [install_packages.sh](install_packages.sh) | Installs additional lab packages, desktop applications and Firefox customization; supports checkpointed resume. Requires the workstation setup first. Does not change Docker's startup policy. |
 | [ares-doctor.sh](ares-doctor.sh) | Read-only post-install verification and diagnostic summary. Does not install or change settings. |
 | [style-ubuntu.sh](style-ubuntu.sh) | Installs desktop dependencies, links personal configs, sets Ghostty as the terminal and Zsh as the login shell, installs pinned shell plugins, and configures the local Obsidian vault. Applies dark mode, Fastfetch artwork, wallpaper, a GNOME launcher and window tiling. |
 
