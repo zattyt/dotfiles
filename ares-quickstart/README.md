@@ -61,6 +61,26 @@ bash ares-quickstart/style-ubuntu.sh --shortcuts
 
 Sign out and back in to reload the extension. Use Super + / for the launcher and Super + T to toggle tiling.
 
+## Ares applications
+
+Click **Ares** in the top left or press **Super + A** to open the two-pane browser. Categories and counts come from visible desktop entries on this machine. A terminal app can appear under both Terminal and its primary category. Programs without desktop entries stay in the shell.
+
+| Action | Shortcut |
+| --- | --- |
+| Search across categories | Start typing |
+| Change category | Tab or Shift + Tab |
+| Select an app or change pages | Up / Down or Page Up / Page Down |
+| Cycle All, GUI and CLI | Ctrl + G or expand Type |
+| Star or unstar the selected app | Ctrl + D |
+| Launch or dismiss | Enter or Escape |
+| Open the existing quick launcher | Super + / |
+
+Favorites start with the dock pins. The first star change creates a separate list and leaves the dock untouched. Recent remembers up to 12 distinct apps opened through this browser. Use **Clear** in Recent to remove the list. Both lists stay in local GNOME settings when switching presets.
+
+On a stock installation the GNOME app grid moves to **Super + Shift + A**. The installer preserves other custom grid bindings. To return the grid shortcut to its default after disabling the extension, use `gsettings reset org.gnome.shell.keybindings toggle-application-view` or use the broader restore below.
+
+The browser uses the active desktop icon theme for applications. [Phosphor Regular](https://github.com/phosphor-icons/core) category icons and their MIT license are included in the styling script.
+
 ## Recovery
 
 Disable the custom GNOME extension from a terminal if it interferes with the desktop.

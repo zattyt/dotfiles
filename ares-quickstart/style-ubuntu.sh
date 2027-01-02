@@ -23,6 +23,10 @@ for device in ('mouse','touchpad'):
 args = parser.parse_args()
 if args.shortcuts:
     print('''GNOME 50   |   Ares Desktop
+Super + A                  Ares application browser (Super + Shift + A for GNOME grid)
+Tab / Shift + Tab          Next / previous category while browsing
+Up / Down, PgUp / PgDn     Select app or change page
+Ctrl + D, Enter, Esc       Star or unstar, open, close
 Super + /                  Launcher (arrows, Enter, Escape)
                            Apps, recent files, workspace names, basic arithmetic
 Super + Enter / B / N      Terminal / browser / notes on desktops 1 / 2 / 3
@@ -533,7 +537,302 @@ else:
     attempt('Obsidian appearance',design_files)
     attempt('Local vault registration',register)
 
-EXT_CODE=r'''import Clutter from 'gi://Clutter';
+PHOSPHOR={"star":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z\"/></svg>","code":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M69.12,94.15,28.5,128l40.62,33.85a8,8,0,1,1-10.24,12.29l-48-40a8,8,0,0,1,0-12.29l48-40a8,8,0,0,1,10.24,12.3Zm176,27.7-48-40a8,8,0,1,0-10.24,12.3L227.5,128l-40.62,33.85a8,8,0,1,0,10.24,12.29l48-40a8,8,0,0,0,0-12.29ZM162.73,32.48a8,8,0,0,0-10.25,4.79l-64,176a8,8,0,0,0,4.79,10.26A8.14,8.14,0,0,0,96,224a8,8,0,0,0,7.52-5.27l64-176A8,8,0,0,0,162.73,32.48Z\"/></svg>","terminal-window":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M128,128a8,8,0,0,1-3,6.25l-40,32a8,8,0,1,1-10-12.5L107.19,128,75,102.25a8,8,0,1,1,10-12.5l40,32A8,8,0,0,1,128,128Zm48,24H136a8,8,0,0,0,0,16h40a8,8,0,0,0,0-16Zm56-96V200a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V56A16,16,0,0,1,40,40H216A16,16,0,0,1,232,56ZM216,200V56H40V200H216Z\"/></svg>","clock-counter-clockwise":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M136,80v43.47l36.12,21.67a8,8,0,0,1-8.24,13.72l-40-24A8,8,0,0,1,120,128V80a8,8,0,0,1,16,0Zm-8-48A95.44,95.44,0,0,0,60.08,60.15C52.81,67.51,46.35,74.59,40,82V64a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H72a8,8,0,0,0,0-16H49c7.15-8.42,14.27-16.35,22.39-24.57a80,80,0,1,1,1.66,114.75,8,8,0,1,0-11,11.64A96,96,0,1,0,128,32Z\"/></svg>","globe":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm88,104a87.61,87.61,0,0,1-3.33,24H174.16a157.44,157.44,0,0,0,0-48h38.51A87.61,87.61,0,0,1,216,128ZM102,168H154a115.11,115.11,0,0,1-26,45A115.27,115.27,0,0,1,102,168Zm-3.9-16a140.84,140.84,0,0,1,0-48h59.88a140.84,140.84,0,0,1,0,48ZM40,128a87.61,87.61,0,0,1,3.33-24H81.84a157.44,157.44,0,0,0,0,48H43.33A87.61,87.61,0,0,1,40,128ZM154,88H102a115.11,115.11,0,0,1,26-45A115.27,115.27,0,0,1,154,88Zm52.33,0H170.71a135.28,135.28,0,0,0-22.3-45.6A88.29,88.29,0,0,1,206.37,88ZM107.59,42.4A135.28,135.28,0,0,0,85.29,88H49.63A88.29,88.29,0,0,1,107.59,42.4ZM49.63,168H85.29a135.28,135.28,0,0,0,22.3,45.6A88.29,88.29,0,0,1,49.63,168Zm98.78,45.6a135.28,135.28,0,0,0,22.3-45.6h35.66A88.29,88.29,0,0,1,148.41,213.6Z\"/></svg>","folder":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z\"/></svg>","stack":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Zm23.88,0L128,126.74,208.12,80,128,33.26Z\"/></svg>","note-pencil":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M229.66,58.34l-32-32a8,8,0,0,0-11.32,0l-96,96A8,8,0,0,0,88,128v32a8,8,0,0,0,8,8h32a8,8,0,0,0,5.66-2.34l96-96A8,8,0,0,0,229.66,58.34ZM124.69,152H104V131.31l64-64L188.69,88ZM200,76.69,179.31,56,192,43.31,212.69,64ZM224,128v80a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32h80a8,8,0,0,1,0,16H48V208H208V128a8,8,0,0,1,16,0Z\"/></svg>","train":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M184,24H72A32,32,0,0,0,40,56V184a32,32,0,0,0,32,32h8L65.6,235.2a8,8,0,1,0,12.8,9.6L100,216h56l21.6,28.8a8,8,0,1,0,12.8-9.6L176,216h8a32,32,0,0,0,32-32V56A32,32,0,0,0,184,24ZM56,120V80h64v40Zm80-40h64v40H136ZM72,40H184a16,16,0,0,1,16,16v8H56V56A16,16,0,0,1,72,40ZM184,200H72a16,16,0,0,1-16-16V136H200v48A16,16,0,0,1,184,200ZM96,172a12,12,0,1,1-12-12A12,12,0,0,1,96,172Zm88,0a12,12,0,1,1-12-12A12,12,0,0,1,184,172Z\"/></svg>","squares-four":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z\"/></svg>","wrench":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M226.76,69a8,8,0,0,0-12.84-2.88l-40.3,37.19-17.23-3.7-3.7-17.23,37.19-40.3A8,8,0,0,0,187,29.24,72,72,0,0,0,88,96,72.34,72.34,0,0,0,94,124.94L33.79,177c-.15.12-.29.26-.43.39a32,32,0,0,0,45.26,45.26c.13-.13.27-.28.39-.42L131.06,162A72,72,0,0,0,232,96,71.56,71.56,0,0,0,226.76,69ZM160,152a56.14,56.14,0,0,1-27.07-7,8,8,0,0,0-9.92,1.77L67.11,211.51a16,16,0,0,1-22.62-22.62L109.18,133a8,8,0,0,0,1.77-9.93,56,56,0,0,1,58.36-82.31l-31.2,33.81a8,8,0,0,0-1.94,7.1L141.83,108a8,8,0,0,0,6.14,6.14l26.35,5.66a8,8,0,0,0,7.1-1.94l33.81-31.2A56.06,56.06,0,0,1,160,152Z\"/></svg>","gear":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z\"/></svg>"}
+PHOSPHOR_LICENSE="MIT License\n\nCopyright (c) 2023 Phosphor Icons\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+
+MENU_JS=r'''import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
+import Shell from 'gi://Shell';
+import St from 'gi://St';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
+
+const sections = [
+    ['Favorites','star'], ['Recent','clock-counter-clockwise'],
+    ['Terminal','terminal-window'], ['Development','code'], ['Notes','note-pencil'],
+    ['Internet','globe'], ['Infrastructure','stack'], ['Files','folder'],
+    ['System','gear'], ['Utilities','wrench'], ['All apps','squares-four'],
+];
+function classify(id, categories, cli) {
+    const tags=new Set(categories.split(';'));
+    const has=(...keys)=>keys.some(k=>tags.has(k));
+    if (has('TerminalEmulator') || /ghostty|ptyxis|alacritty|wezterm/i.test(id)) return 'Terminal';
+    if (has('FileManager','FileTools','Archiving','Filesystem') || /nautilus|file-roller/i.test(id)) return 'Files';
+    if ((has('WordProcessor','TextEditor','Office','Documentation') && !has('Development')) ||
+        /obsidian|joplin|logseq|zettlr/i.test(id)) return 'Notes';
+    if (has('Virtualization','RemoteAccess') || /virt-manager|podman|docker|kubernetes|gnome.boxes|virtualbox/i.test(id)) return 'Infrastructure';
+    if (has('Development','IDE','Debugger','RevisionControl','Database') ||
+        /neovim|nvim|git-cola|code-oss|visualstudiocode|dbeaver|meld/i.test(id)) return 'Development';
+    if (has('Network','WebBrowser','Email','Chat','InstantMessaging')) return 'Internet';
+    if (has('Settings','System','Monitor','HardwareSettings')) return 'System';
+    return cli ? 'Terminal' : 'Utilities';
+}
+function rank(query,text) {
+    let total=0;
+    for(const word of query.toLowerCase().trim().split(/\s+/)){
+        const pos=text.indexOf(word);
+        if(pos>=0){ total+=pos; continue; }
+        let i=-1;
+        for(const letter of word){
+            i=text.indexOf(letter,i+1);
+            if(i<0)return Infinity;
+        }
+        total+=100+i;
+    }
+    return total;
+}
+function catalog() {
+    const system=Shell.AppSystem.get_default();
+    const result=new Map();
+    for(const info of system.get_installed()){
+        const id=info.get_id();
+        if(!id || !info.should_show() || result.has(id))continue;
+        const app=system.lookup_app(id);
+        if(!app) continue;
+        const name=info.get_display_name()||info.get_name();
+        const cli=info.get_boolean?.('Terminal')??false;
+        const category=classify(id,info.get_categories?.()??'',cli);
+        const description=info.get_description()||info.get_generic_name?.()||category;
+        const text=[name,category,description,id,...(info.get_keywords?.()??[])].join(' ').toLowerCase();
+        result.set(id,{id,name,cli,app,category,description,text});
+    }
+    return [...result.values()].sort((a,b)=>a.name.localeCompare(b.name));
+}
+function buckets(apps,stars,recent) {
+    const groups=new Map(sections.map(([k])=>[k,[]]));
+    const ids=new Map(apps.map(a=>[a.id,a]));
+    for(const a of apps){
+        groups.get(a.category).push(a);
+        if(a.cli && a.category!=='Terminal')groups.get('Terminal').push(a);
+    }
+    groups.set('All apps',apps);
+    groups.set('Favorites',stars.map(id=>ids.get(id)).filter(Boolean));
+    groups.set('Recent',recent.map(id=>ids.get(id)).filter(Boolean));
+    return groups;
+}
+function matching(groups,category,q,filter) {
+    const query=q.trim();
+    let list=groups.get(query?'All apps':category);
+    if(filter!=='All')list=list.filter(a=>a.cli===(filter==='CLI'));
+    if(!query)return list;
+    return list.map(a=>[a,rank(query,a.text)]).filter(([,n])=>Number.isFinite(n))
+        .sort((a,b)=>a[1]-b[1]).map(([a])=>a);
+}
+const middle=Clutter.ActorAlign.CENTER;
+const label=(text,style_class='',extra={})=>new St.Label({text,style_class,y_align:middle,...extra});
+const stack=(vertical=false,options={})=>new St.BoxLayout({
+    orientation:vertical?Clutter.Orientation.VERTICAL:Clutter.Orientation.HORIZONTAL,...options});
+function button(child,name,fn,cls='ares-hit') {
+    const b=new St.Button({child,style_class:cls,accessible_name:name,can_focus:false,x_expand:true});
+    b.connect('clicked',fn);
+    return b;
+}
+const push=(box,...actors)=>actors.forEach(a=>box.add_child(a));
+export class AresBrowser {
+    constructor(extension) {
+        this.ext=extension;
+        this.settings=extension.keys;
+        this.panel=new PanelMenu.Button(0,'Ares applications');
+        const logo=stack(false,{style:'spacing: 6px;'});
+        push(logo,this.icon('train',18),label('Ares'));
+        this.panel.add_child(logo);
+        this.popup=this.panel.menu;
+        this.popup.actor.add_style_class_name('ares-popup');
+        this.root=stack(true,{style_class:'ares-body'});
+        this.popup.box.add_child(this.root);
+        this.search=new St.Entry({hint_text:'Search applications…',can_focus:true,
+            style_class:'ares-search',x_expand:true});
+        this.search.set_primary_icon(new St.Icon({icon_name:'system-search-symbolic',icon_size:17}));
+        this.sidebar=stack(true,{style_class:'ares-sidebar'});
+        this.main=stack(true,{style_class:'ares-main',x_expand:true});
+        const panes=stack();
+        push(panes,this.sidebar,this.main);
+        this.foot=label('Tab  group    ↑ ↓  select    Enter  open    Ctrl+D  star    Esc  close','ares-keys');
+        push(this.root,this.search,panes,this.foot);
+        this.buttons=sections.map(([name,icon],index)=>{
+            const row=stack(false,{style:'spacing: 7px;'});
+            const count=label('','ares-count');
+            push(row,this.icon(icon),label(name,'',{x_expand:true}),count);
+            const b=button(row,name,()=>this.pick(index),'ares-section');
+            this.sidebar.add_child(b);
+            return {b,count};
+        });
+        const header=stack(false,{style_class:'ares-header'});
+        this.title=label('','ares-title',{x_expand:true});
+        this.filterLabel=label('Type ▸');
+        this.filterButton=button(this.filterLabel,'Toggle application type filters',()=>{
+            this.filters.visible=!this.filters.visible;this.reset();this.focus();
+        });
+        this.filterButton.x_expand=false;
+        this.clear=button(label('Clear'),'Clear recent list',()=>{
+            this.settings.set_strv('menu-recent',[]);this.refresh();this.focus();
+        });
+        this.clear.x_expand=false;
+        push(header,this.title,this.clear,this.filterButton);
+        this.filters=stack(false,{style:'spacing: 5px;',visible:false});
+        this.types=['All','GUI','CLI'].map(type=>{
+            const b=button(label(type),type,()=>{this.filter=type;this.reset();this.focus();});
+            this.filters.add_child(b);return b;
+        });
+        this.rows=stack(true,{x_expand:true,y_expand:true});
+        const pager=stack(false,{style:'spacing: 8px;'});
+        this.range=label('','ares-count',{x_expand:true});
+        this.prev=button(label('‹'),'Previous page',()=>this.move(-this.capacity));
+        this.next=button(label('›'),'Next page',()=>this.move(this.capacity));
+        this.prev.x_expand=this.next.x_expand=false;
+        push(pager,this.range,this.prev,this.next);
+        push(this.main,header,this.filters,this.rows,pager);
+        this.search.clutter_text.connect('text-changed',()=>{if(this.groups)this.reset();});
+        this.popup.actor.connect('captured-event',(_,event)=>this.key(event));
+        this.root.reactive=true;
+        this.root.connect('scroll-event',(_,ev)=>{
+            const d=ev.get_scroll_direction();
+            let dy=d===Clutter.ScrollDirection.DOWN?1:d===Clutter.ScrollDirection.UP?-1:0;
+            if(d===Clutter.ScrollDirection.SMOOTH)dy=ev.get_scroll_delta()[1];
+            this.scroll+=dy;
+            if(Math.abs(this.scroll)>=1){this.move(Math.sign(this.scroll));this.scroll=0;}
+            return Clutter.EVENT_STOP;
+        });
+        this.popup.connect('open-state-changed',(_,open)=>{
+            if(this.idle){GLib.Source.remove(this.idle);this.idle=0;}
+            this.groups=null;
+            if(!open)return;
+            this.index=undefined;this.apps=catalog();
+            this.scroll=0;
+            this.filters.visible=false;
+            this.search.set_text('');
+            const area=Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex);
+            const scale=St.ThemeContext.get_for_stage(global.stage).scale_factor;
+            this.foot.visible=area.width/scale>=650 && area.height/scale>=620;
+            this.capacity=Math.max(3,Math.min(7,Math.floor((area.height/scale-258)/59)));
+            this.root.set_style('width: '+Math.min(685,Math.max(480,Math.floor(area.width/scale)-90))+'px;');
+            this.refresh();
+            this.pick(this.groups.get('Favorites').length?0:sections.length-1);
+            this.idle=GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE,()=>{
+                this.idle=0;if(this.popup.isOpen)this.focus();return GLib.SOURCE_REMOVE;
+            });
+        });
+        Main.panel.addToStatusArea('ares-applications',this.panel,0,'left');
+    }
+    icon(name,size=16) {
+        const file=this.ext.dir.get_child('phosphor').get_child(name+'-symbolic.svg');
+        return new St.Icon({gicon:new Gio.FileIcon({file}),icon_size:size,y_align:middle});
+    }
+    toggle(){this.popup.toggle();}
+    focus(){this.search.clutter_text.grab_key_focus();}
+    refresh(){
+        this.stars=this.settings.get_user_value('menu-stars')===null?
+            new Gio.Settings({schema_id:'org.gnome.shell'}).get_strv('favorite-apps'):
+            this.settings.get_strv('menu-stars');
+        this.groups=buckets(this.apps,this.stars,this.settings.get_strv('menu-recent'));
+        this.buttons.forEach(({count},i)=>count.set_text(String(this.groups.get(sections[i][0]).length)));
+        if(this.index!==undefined)this.reset();
+    }
+    pick(i){
+        this.index=(i+sections.length)%sections.length;
+        this.filter='All';this.search.set_text('');this.reset();this.focus();
+    }
+    reset(){
+        const q=this.search.get_text();
+        const name=sections[this.index][0];
+        this.buttons.forEach(({b},i)=>b.set_style(!q.trim()&&i===this.index?
+            'background-color: #334665; border-left: 3px solid '+this.ext.p.accent+';':''));
+        this.title.set_text(q.trim()?'Results':name);
+        this.filterLabel.set_text((this.filter==='All'?'Type':this.filter)+(this.filters.visible?' ▾':' ▸'));
+        this.clear.visible=name==='Recent'&&!q.trim();
+        this.types.forEach((b,i)=>b.set_style(['All','GUI','CLI'][i]===this.filter?'background-color: #334665;':''));
+        this.results=matching(this.groups,name,q,this.filter);
+        this.cursor=0;
+        this.render();
+    }
+    move(n){
+        this.cursor=Math.max(0,Math.min(this.results.length-1,this.cursor+n));
+        this.render();this.focus();
+    }
+    star(app){
+        if(!app)return;
+        const prev=this.cursor;
+        this.settings.set_strv('menu-stars',this.stars.includes(app.id)?
+            this.stars.filter(id=>id!==app.id):[...this.stars,app.id]);
+        this.refresh();this.move(prev);
+    }
+    launch(app){
+        if(!app)return;
+        this.popup.close();
+        try{
+            app.app.activate();
+            const recent=this.settings.get_strv('menu-recent').filter(id=>id!==app.id);
+            this.settings.set_strv('menu-recent',[app.id,...recent].slice(0,12));
+        }catch(e){Main.notify('Could not open '+app.name,String(e));}
+    }
+    render(){
+        this.rows.destroy_all_children();
+        const n=this.results.length;
+        const offset=Math.floor(this.cursor/this.capacity)*this.capacity;
+        this.range.set_text(n?(offset+1)+'–'+Math.min(n,offset+this.capacity)+' of '+n:'0 apps');
+        this.prev.reactive=offset>0;
+        this.next.reactive=offset+this.capacity<n;
+        if(!n)this.rows.add_child(label(this.search.get_text()?'No matching applications':
+            this.index===0?'Star an app in All apps to pin it here.':this.index===1?'Open an app from Ares to start this list.':'No apps in this group.','ares-description'));
+        this.results.slice(offset,offset+this.capacity).forEach((app,i)=>{
+            const row=stack(false,{style_class:'ares-app'});
+            if(i+offset===this.cursor)row.add_style_pseudo_class('selected');
+            const detail=stack(true,{x_expand:true,y_align:middle});
+            push(detail,label(app.name,'ares-name'),label(app.description,'ares-description'));
+            const line=stack(false,{style:'spacing: 10px;'});
+            push(line,app.app.create_icon_texture(30),detail,label(app.cli?'CLI':'GUI','ares-count'));
+            const open=button(line,app.name,()=>this.launch(app),'ares-open');
+            const pinned=this.stars.includes(app.id);
+            const star=button(pinned?label('★','ares-star'):this.icon('star',18),
+                (pinned?'Unpin ':'Pin ')+app.name,()=>this.star(app));
+            star.x_expand=false;
+            push(row,open,star);this.rows.add_child(row);
+        });
+    }
+    key(ev){
+        if(ev.type()!==Clutter.EventType.KEY_PRESS)return Clutter.EVENT_PROPAGATE;
+        const k=ev.get_key_symbol(), state=ev.get_state();
+        if(k===Clutter.KEY_Escape)this.popup.close();
+        else if(k===Clutter.KEY_Tab||k===Clutter.KEY_ISO_Left_Tab)this.pick(this.index+(state&Clutter.ModifierType.SHIFT_MASK?-1:1));
+        else if(k===Clutter.KEY_Down||k===Clutter.KEY_Up)this.move(k===Clutter.KEY_Down?1:-1);
+        else if(k===Clutter.KEY_Page_Up||k===Clutter.KEY_Page_Down)this.move(k===Clutter.KEY_Page_Up?-this.capacity:this.capacity);
+        else if(k===Clutter.KEY_Return||k===Clutter.KEY_KP_Enter)this.launch(this.results[this.cursor]);
+        else if(k===Clutter.KEY_g&&(state&Clutter.ModifierType.CONTROL_MASK)){
+            this.filter={All:'GUI',GUI:'CLI',CLI:'All'}[this.filter];this.reset();
+        }
+        else if(k===Clutter.KEY_d&&(state&Clutter.ModifierType.CONTROL_MASK))this.star(this.results[this.cursor]);
+        else return Clutter.EVENT_PROPAGATE;
+        return Clutter.EVENT_STOP;
+    }
+    destroy(){
+        if(this.idle){GLib.Source.remove(this.idle);this.idle=0;}
+        this.panel.destroy();
+    }
+}
+'''
+MENU_CSS=r'''.ares-popup .popup-menu-content { background-color: @BG@; padding: 0; border-radius: 14px; }
+.ares-body { color: #f2f4f8; background-color: @BG@; border: 1px solid @ACCENT@; border-radius: 14px; padding: 14px; spacing: 10px; font-family: Inter; font-size: 14px; }
+.ares-search { background-color: #ffffff0e; border: 1px solid #7998ad; color: #f2f4f8; padding: 8px 12px; border-radius: 8px; }
+.ares-search:focus { border-color: @ACCENT@; }
+.ares-sidebar { width: 184px; padding-right: 10px; border-right: 1px solid #7998ad55; spacing: 2px; }
+.ares-main { padding-left: 12px; spacing: 4px; }
+.ares-hit, .ares-section { border-radius: 7px; padding: 5px 8px; color: #d4dfec; }
+.ares-section { border-left: 3px solid transparent; min-height: 22px; }
+.ares-section:hover, .ares-hit:hover, .ares-app:hover { background-color: #7998ad38; color: white; }
+.ares-title { font-family: "STIX Two Text"; font-style: italic; font-size: 23px; }
+.ares-header { spacing: 6px; }
+.ares-app { padding: 0 3px; border-radius: 8px; }
+.ares-app:selected { background-color: #334665; }
+.ares-open { padding: 7px; }
+.ares-star { color: @ACCENT@; font-size: 18px; }
+.ares-name { font-weight: bold; }
+.ares-description { font-size: 12px; color: #c2cedd; }
+.ares-count, .ares-keys { font-family: "GoMono Nerd Font Mono", monospace; color: #b6c8d8; font-size: 12px; }
+.ares-keys { border-top: 1px solid #7998ad55; padding-top: 9px; }
+'''
+EXT_CODE=r'''import {AresBrowser} from './applications.js';
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
@@ -603,7 +902,7 @@ export default class Desktop extends Extension {
             const b=new St.Button({label,accessible_name:description,can_focus:true,style:'padding: 0 8px;'});
             this.strip.add_child(b); b.connect('clicked',fn); return b;
         };
-        add('Search','Open launcher',()=>this.launcher());
+        this.browser=new AresBrowser(this);
         labels.forEach((label,i)=>this.buttons.push(add(String(i+1),label,()=>this.switchTo(i))));
         this.toggle=add('Float','Toggle automatic tiling',()=>this.toggleTile());
         const observe=(obj,name,cb)=>this.signals.push([obj,obj.connect(name,cb)]);
@@ -613,7 +912,7 @@ export default class Desktop extends Extension {
         observe(Main.layoutManager,'monitors-changed',()=>this.queue());
         this.paint();
         const actions={
-            launcher:()=>this.launcher(),tile:()=>this.toggleTile(),float:()=>this.floatWindow(),
+            'ares-browse':()=>this.browser.toggle(),launcher:()=>this.launcher(),tile:()=>this.toggleTile(),float:()=>this.floatWindow(),
             terminal:()=>this.onDesk(0,'com.mitchellh.ghostty.desktop'),
             notes:()=>this.onDesk(2,'md.obsidian.Obsidian.desktop','obsidian.desktop','obsidian_obsidian.desktop'),
             browser:()=>{this.switchTo(1);Gio.AppInfo.get_default_for_uri_scheme('https')?.launch([],null);},
@@ -776,6 +1075,7 @@ export default class Desktop extends Extension {
     }
     disable(){
         if(this.timer){GLib.Source.remove(this.timer);this.timer=0;}
+        this.browser?.destroy();this.browser=null;
         this.dialog?.destroy();
         for(const [obj,id] of this.signals) obj.disconnect(id);
         for(const name of this.bindings) Main.wm.removeKeybinding(name);
@@ -889,7 +1189,7 @@ def install_desktop():
     version=subprocess.check_output(['gnome-shell','--version'],text=True)
     if not re.search(r'\b50\b',version):
         raise RuntimeError('The window manager extension targets GNOME Shell 50 on Ubuntu 26.04. Found '+version.strip())
-    keys={'launcher':'<Super>slash','terminal':'<Super>Return','browser':'<Super>b','notes':'<Super>n',
+    keys={'ares-browse':'<Super>a','launcher':'<Super>slash','terminal':'<Super>Return','browser':'<Super>b','notes':'<Super>n',
           'files':'<Super>e','tile':'<Super>t','float':'<Super><Shift>space','full':'<Super>f'}
     for key in 'hjkl':
         keys['focus-'+key]='<Super><Alt>'+key
@@ -902,36 +1202,51 @@ def install_desktop():
     for key,value in keys.items():
         binding=ET.SubElement(schema,'key',name=key,type='as')
         ET.SubElement(binding,'default').text=repr([value])
+    for name in ('menu-stars','menu-recent'):
+        pref=ET.SubElement(schema,'key',name=name,type='as')
+        ET.SubElement(pref,'default').text='[]'
     with tempfile.TemporaryDirectory() as tmp:
         filename=SCHEMA+'.gschema.xml'
         ET.ElementTree(tree).write(Path(tmp)/filename,encoding='utf-8')
         run('glib-compile-schemas','--strict',tmp)
         for f in (filename,'gschemas.compiled'):write(root/'schemas'/f,(Path(tmp)/f).read_bytes())
     write(root/'extension.js',EXT_CODE)
+    write(root/'applications.js',MENU_JS)
+    for name,svg in PHOSPHOR.items():
+        write(root/'phosphor'/(name+'-symbolic.svg'),svg)
+    write(root/'phosphor'/'LICENSE',PHOSPHOR_LICENSE)
     frame=('#dashtodockContainer #dash .dash-background, #dashtodockContainer .dash-background { '
            'border-radius: 16px; box-shadow: 0 0 0 1px #ff9182; }\n' if args.identity=='last-train' else '')
-    write(root/'stylesheet.css',frame+
+    write(root/'stylesheet.css',MENU_CSS.replace('@BG@',base).replace('@ACCENT@',accent)+frame+
         '#panel .panel-button:hover { background-color: '+secondary+'; color: '+base+'; border-radius: 8px; }\n'
         '.notification-banner { background-color: '+base+'; border-radius: 12px; border-left: 3px solid '+accent+'; }\n'
         '.last-train-launcher { background-color: '+base+'; border-radius: 16px; border: 1px solid '+secondary+'; }\n')
     write(root/'files.py',FILE_SEARCH)
     json_save(root/'identity.json',{'bg':base,'accent':accent,'gap':args.gap})
-    json_save(root/'metadata.json',{'uuid':EXT_ID,'name':'Ares Desktop','description':'Workspace panel, launcher and optional window tiling','shell-version':['50'],'settings-schema':SCHEMA,'version':1})
+    json_save(root/'metadata.json',{'uuid':EXT_ID,'name':'Ares Desktop','description':'Workspace panel, launcher and optional window tiling','shell-version':['50'],'settings-schema':SCHEMA,'version':2})
     shell=settings('org.gnome.shell')
     if not shell:raise RuntimeError('GNOME Shell settings unavailable')
+    # Keep the stock grid available without competing for Super+A.
+    native=settings('org.gnome.shell.keybindings')
+    if native and native.props.settings_schema.has_key('toggle-application-view'):
+        old=native.get_strv('toggle-application-view')
+        updated=[k for k in old if k.lower()!='<super>a']
+        if len(updated)!=len(old):
+            if not updated: updated=['<Super><Shift>a']
+            group('org.gnome.shell.keybindings',{'toggle-application-view':updated})
     enabled=shell.get_strv('enabled-extensions')
     disabled=shell.get_strv('disabled-extensions')
     group('org.gnome.shell',{'enabled-extensions':list(dict.fromkeys([*enabled,EXT_ID])),
                              'disabled-extensions':[e for e in disabled if e!=EXT_ID]})
     if shell.get_boolean('disable-user-extensions'):
         print('User extensions are globally disabled. Enable them in Extensions when ready.')
-    print('Sign out and back in to load the desktop extension. Super+/ opens search.')
+    print('Sign out and back in to load the desktop extension. Super+A browses applications. Super+/ opens search.')
 print('Ares desktop identity:',args.identity,' |  Window gap:',args.gap)
 if args.identity=='last-train':
     print('Last Train: 1px coral outlines on the GNOME dock and floating Ghostty windows.')
 if args.preview:
     print('Would install Fastfetch, Papirus Dark and the local GNOME 50 desktop extension.')
-    print('Super+/ launcher, Super+T tiling, Super+Shift+Space float, Super+Alt+H/J/K/L focus.')
+    print('Super+A application browser, Super+Shift+A GNOME grid, Super+/ launcher, Super+T tiling, Super+Shift+Space float, Super+Alt+H/J/K/L focus.')
 else:
     if args.desktop_only: attempt('Ghostty frame',ghostty_frame)
     attempt('Appearance packages',visuals)
