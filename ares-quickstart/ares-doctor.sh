@@ -195,7 +195,10 @@ for name, revision in manifest.get("plugins", {}).items():
         check(actual == revision, "Shell plugin " + name, "pinned revision" if actual == revision else "different revision", True)
 report("SKIP", "Neovim plugin runtime", "launch Neovim normally to initialize and check plugins; doctor does not start it")
 
-section("Obsidian and vault")
+section("Desktop applications and vault")
+check(bool(shutil.which("1password", path=search_path)), "1Password native application",
+      "not checking account sign-in or vault contents")
+
 native = shutil.which("obsidian", path=search_path)
 flat, _ = cmd("flatpak", "info", "md.obsidian.Obsidian")
 if native:

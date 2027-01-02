@@ -204,6 +204,7 @@ install_dotfiles() {
   fi
   cargo binstall -y yazi-fm yazi-cli difftastic du-dust navi tealdeer ripgrep_all watchexec-cli
   bash "$(dirname -- "${BASH_SOURCE[0]}")/install-tree-sitter.sh"
+  bash "$(dirname -- "${BASH_SOURCE[0]}")/install-1password.sh"
 
   local font_dir="$HOME/.local/share/fonts/GoMono"
   if [[ ! -d "$font_dir" ]] || [[ -z "$(find "$font_dir" -type f -iname '*.ttf' -print -quit)" ]]; then

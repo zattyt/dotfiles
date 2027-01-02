@@ -93,7 +93,7 @@ The styling script sets up Files, Olympus and the startup artwork automatically.
 
 ### 6. Reboot and verify
 
-Reboot the guest and sign in. Olympus should open once. Launch Neovim from Ghostty while online to initialize plugins, then confirm Obsidian opens `~/Documents/localVault`. Ubuntu tmux 3.6 uses a temporary Yazi window instead of a floating pane; the shared config retains floating panes on tmux 3.7+. The workstation installs Tree-sitter CLI 0.26.1 or newer. The Firefox homepage is installed under `~/Documents/Ares/Firefox/home.html` to allow access from the confined Firefox Snap.
+Reboot the guest and sign in. Olympus should open once. Launch Neovim from Ghostty while online to initialize plugins, then confirm Obsidian opens `~/Documents/localVault`. Ubuntu tmux 3.6 uses a temporary Yazi window instead of a floating pane; the shared config retains floating panes on tmux 3.7+. The workstation installs Tree-sitter CLI 0.26.1 or newer, plus native 1Password (signed APT repository on AMD64; vendor-signed tarball on ARM64). ARM64 tarball installs do not receive APT-managed updates. Sign in manually after setup. The Firefox homepage is installed under `~/Documents/Ares/Firefox/home.html` to allow access from the confined Firefox Snap.
 
 Run the read-only post-install audit from the repository root, as your normal desktop user:
 
