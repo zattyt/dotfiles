@@ -42,6 +42,10 @@ The two builds are intentionally separate from first boot so compiler or legacy 
 - `bloodhound` already installs the `bloodhound-python` CLI. No duplicate package is necessary.
 - `nxcspray` is installed from NTHSec's GitHub project, alongside the existing NetExec installation. The shell script is syntax-checked before installing it on PATH.
 
+## Kali wordlist layout
+
+Verified the current Kali `wordlists` package's source manifest and direct raw-data URLs for the bundled lists. The data-only helper installs the standard lists and adds tool-specific links only where installed data exists. Existing lists are not replaced. The Kali APT repository is not added.
+
 ## Still requires a live VM test
 
 - Actual APT dependency solving and installation, particularly third-party APT repositories.

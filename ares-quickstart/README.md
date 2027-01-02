@@ -107,6 +107,18 @@ Reboot the guest and sign in. Olympus should open once. Launch Neovim from Ghost
 
 The base step adds your account to the Docker group, which grants root-level access. The scripts download third-party releases and run upstream installers. Review them before running, especially on an existing machine. Replaced user configuration files may be moved under `~/.local/state/last-train/backups/`.
 
+## Kali-compatible wordlists
+
+The lab installer populates `/usr/share/wordlists` with RockYou (both compressed and decompressed), SecLists, DirB, DirBuster, DNSMap, FastTrack and Fern's bundled wordlist. It also recreates Kali-style links for Nmap, John, Metasploit, SQLMap and other tool-specific lists when the corresponding files exist. Missing optional tool data is not installed as a binary package.
+
+Install or refresh missing wordlists independently from the repository root:
+
+```bash
+bash ares-quickstart/wordlists/install.sh
+```
+
+The helper copies wordlist data from the official Kali packaging sources and preserves existing custom lists. It does not add Kali APT repositories or run package maintainer scripts.
+
 ## Optional wireless source builds
 
 The wireless package profile installs Kismet from its signed official Ubuntu 26.04 release repository and uses `iw` rather than legacy `wireless-tools`. Kismet may ask about capture privileges during installation.

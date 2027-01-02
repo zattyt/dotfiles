@@ -295,14 +295,8 @@ esac
 EOF
   chmod +x "$LOCAL_BIN/bhce"
 
-  # Wordlists (SecLists + rockyou)
-  if [[ ! -d "$WORDLIST_DIR/SecLists" ]]; then
-    sudo git clone --depth 1 https://github.com/danielmiessler/SecLists.git "$WORDLIST_DIR/SecLists"
-  fi
-  if [[ ! -f "$WORDLIST_DIR/rockyou.txt" ]]; then
-    sudo curl -fsSL https://github.com/brannondorsey/naive-hashcat/releases/download/data/rockyou.txt \
-      -o "$WORDLIST_DIR/rockyou.txt"
-  fi
+  # Kali-style wordlist data; no Kali binary packages or APT sources.
+  bash "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/wordlists/install.sh"
 
   # Target-Side Transfer Binaries (/opt/transfer)
   log "Downloading target-side PrivEsc & AD binaries to $TRANSFER_DIR..."
