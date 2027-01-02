@@ -1,6 +1,6 @@
 # Ares Quickstart
 
-These are **first-boot scripts for a fresh Ubuntu Desktop installation**. They set up a personal development workstation and a GNOME desktop. Run them manually after signing in to Ubuntu for the first time.
+These are **first-boot scripts for a fresh Ubuntu Desktop installation**. They set up a personal development workstation, lab packages and a GNOME desktop. Run them manually after signing in to Ubuntu for the first time.
 
 Target Ubuntu Desktop 26.04 LTS with GNOME Shell 50 on ARM64 or x86-64. Use the normal desktop account with sudo access and an internet connection. Close Obsidian before starting. If this is a VM, take a clean snapshot first.
 
@@ -34,7 +34,15 @@ bash ares-quickstart/install-ubuntu-workstation.sh --all
 
 The workstation enables `docker.socket` and disables automatic startup of `docker.service`. It disables automatic startup of `containerd.service` only when that service was absent before installation. These settings take effect on reboot. Docker can still start when a client connects.
 
-### 3. Preview the desktop settings
+### 3. Install the remaining lab packages
+
+```bash
+bash ares-quickstart/install_packages.sh --all
+```
+
+Run this after the workstation installer. It installs the remaining packages and Firefox customization without repeating the shared runtime, compiler, CLI or dotfiles installation. Use `--help` to see the individual profiles if you only want a subset. The old `--dotfiles` option is a no-op; that work belongs to Step 2. Docker's boot policy remains under the workstation script's control. Docker may start when requested during installation.
+
+### 4. Preview the desktop settings
 
 ```bash
 bash ares-quickstart/style-ubuntu.sh --preview
@@ -42,7 +50,7 @@ bash ares-quickstart/style-ubuntu.sh --preview
 
 This preview makes no desktop changes. Step 2 has already installed the workstation packages.
 
-### 4. Apply the desktop settings
+### 5. Apply the desktop settings
 
 ```bash
 bash ares-quickstart/style-ubuntu.sh
@@ -50,7 +58,7 @@ bash ares-quickstart/style-ubuntu.sh
 
 The styling script sets up Files, Olympus and the startup artwork automatically. The helpers in the subdirectories do not need a separate first-boot run.
 
-### 5. Reboot and verify
+### 6. Reboot and verify
 
 Reboot the guest and sign in. Olympus should open once. Launch Neovim from Ghostty while online to initialize plugins, then confirm Obsidian opens `~/Documents/localVault`.
 
@@ -59,6 +67,7 @@ Reboot the guest and sign in. Olympus should open once. Launch Neovim from Ghost
 | Script | Scope |
 | --- | --- |
 | [install-ubuntu-workstation.sh](install-ubuntu-workstation.sh) | `--base` installs compilers, runtimes and Docker. `--dotfiles` installs command-line dependencies and fonts. `--all` runs both in order. |
+| [install_packages.sh](install_packages.sh) | Installs additional lab packages and Firefox customization. Requires the workstation setup first. Does not change Docker's startup policy. |
 | [style-ubuntu.sh](style-ubuntu.sh) | Installs desktop dependencies, links personal configs, sets Ghostty as the terminal and Zsh as the login shell, installs pinned shell plugins, and configures the local Obsidian vault. Applies dark mode, Fastfetch artwork, wallpaper, a GNOME launcher and window tiling. |
 
 The base step adds your account to the Docker group, which grants root-level access. The scripts download third-party releases and run upstream installers. Review them before running, especially on an existing machine. Replaced user configuration files may be moved under `~/.local/state/last-train/backups/`.

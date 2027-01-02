@@ -2,8 +2,9 @@
 set -euo pipefail
 
 # ==============================================================================
-# Modular Ubuntu Pentest & Workstation Bootstrap Script
-# Covers: Base, Dotfiles (dependencies.json), Browser (Xen + Kali),
+# Modular Ubuntu Lab Package Setup
+# Run install-ubuntu-workstation.sh --all first for shared dependencies.
+# Covers: Additional base packages, Browser (Xen + Kali),
 #         OSCP/OSEP (incl. Burp & BloodHound CE), hacking-lab, OSWP, Reversing
 # ==============================================================================
 
@@ -14,7 +15,6 @@ LOCAL_BIN="$HOME/.local/bin"
 XEN_HOMEPAGE_DIR="$HOME/.local/share/xen-homepage"
 
 DO_BASE=false
-DO_DOTFILES=false
 DO_BROWSER=false
 DO_OSCP=false
 DO_HACKING_LAB=false
@@ -29,10 +29,12 @@ usage() {
   cat <<EOF
 Usage: $0 [OPTIONS]
 
+Prerequisite: install-ubuntu-workstation.sh --all
+
 Options:
-  --all           Install everything
-  --base          Base system, runtimes, compilers, Docker
-  --dotfiles      Personal workstation & CLI tools (dependencies.json profile)
+  --all           Install all remaining lab packages and browser configuration
+  --base          Additional base packages (shared dependencies are in the workstation script)
+  --dotfiles      Deprecated no-op; use the workstation script instead
   --browser       Firefox setup: Xen (hacking-lab) homepage + Kali bookmarks
   --oscp          OSCP & OSEP stack (incl. Burp Suite, BloodHound CE, wordlists, transfer binaries)
   --hacking-lab   Modern web, API & cloud tools from haccer/hacking-lab
@@ -41,13 +43,13 @@ Options:
   -h, --help      Show this help message
 
 Example:
-  $0 --base --dotfiles --browser --oscp
+  $0 --base --browser --oscp
 EOF
   exit 0
 }
 
 ensure_dirs() {
-  mkdir -p "$LOCAL_BIN" "$HOME/.local/share/fonts" "$HOME/go/bin"
+  mkdir -p "$LOCAL_BIN" "$HOME/go/bin"
   sudo mkdir -p "$OPT_DIR" "$TRANSFER_DIR" "$WORDLIST_DIR"
   sudo chown -R "$USER:$USER" "$OPT_DIR" "$TRANSFER_DIR"
   export PATH="$LOCAL_BIN:$HOME/go/bin:$HOME/.cargo/bin:/opt/nvim/bin:$PATH"
@@ -65,121 +67,15 @@ gh_latest_tag() {
   curl -fsSL "https://api.github.com/repos/$1/releases/latest" | jq -r '.tag_name'
 }
 
-# --- 1. Base System, Runtimes & Compilers -------------------------------------
+# --- 1. Additional Base Packages ---------------------------------------------
 install_base() {
-  local -a multilib=()
-  if [[ "$(dpkg --print-architecture)" == amd64 ]]; then
-    multilib=(gcc-multilib)
-  fi
-  log "Installing Base System, Runtimes & Compilers..."
+  log "Installing additional base packages..."
   apt_update_once
   sudo apt-get install -y \
-    git curl wget zsh tmux jq ca-certificates gnupg lsb-release \
-    openvpn openssh-client freerdp2-x11 rlwrap socat netcat-traditional \
-    proxychains4 sshuttle wl-clipboard xdg-utils unzip p7zip-full \
-    python3 python3-pip python3-venv pipx golang ruby-full nodejs npm default-jdk \
-    docker.io docker-compose-v2 \
-    build-essential "${multilib[@]}" mingw-w64 nasm gdb cmake libgtest-dev shellcheck
-
-  pipx ensurepath || true
-  sudo systemctl enable --now docker || true
-  sudo usermod -aG docker "$USER" || true
+    openvpn freerdp2-x11 socat netcat-traditional proxychains4 sshuttle
 }
 
-# --- 2. Dotfiles & Workstation Profile (dependencies.json) --------------------
-install_dotfiles() {
-  local deb_arch release_arch
-  deb_arch="$(dpkg --print-architecture)"
-  case "$deb_arch" in
-    amd64) release_arch=x86_64 ;;
-    arm64) release_arch=arm64 ;;
-    *) warn "Unsupported workstation architecture: $deb_arch"; return 1 ;;
-  esac
-  log "Installing Dotfiles & Workstation Tools..."
-  apt_update_once
-
-  sudo apt-get install -y stow fzf fd-find ripgrep bat zoxide btop
-
-  ln -sf "$(command -v fdfind)" "$LOCAL_BIN/fd"
-  ln -sf "$(command -v batcat)" "$LOCAL_BIN/bat"
-
-  UBUNTU_VER="$(lsb_release -rs)"
-  if [[ "${UBUNTU_VER%%.*}" -lt 25 ]]; then
-    sudo apt-get install -y software-properties-common
-    sudo add-apt-repository -y ppa:zhangsongcui3371/fastfetch
-    sudo add-apt-repository -y ppa:mkasberg/ghostty-ubuntu
-    sudo apt-get update -y
-  fi
-  sudo apt-get install -y fastfetch ghostty
-
-  if ! command -v eza &>/dev/null; then
-    sudo mkdir -p /etc/apt/keyrings
-    wget -qO- https://raw.githubusercontent.com/eza-community/eza/main/deb.asc \
-      | sudo gpg --dearmor -o /etc/apt/keyrings/gierens.gpg
-    echo "deb [signed-by=/etc/apt/keyrings/gierens.gpg] http://deb.gierens.de stable main" \
-      | sudo tee /etc/apt/sources.list.d/gierens.list >/dev/null
-    sudo apt-get update -y && sudo apt-get install -y eza
-  fi
-
-  if ! command -v nvim &>/dev/null; then
-    curl -fsSL "https://github.com/neovim/neovim/releases/latest/download/nvim-linux-${release_arch}.tar.gz" \
-      -o /tmp/nvim.tar.gz
-    sudo rm -rf /opt/nvim && sudo mkdir -p /opt/nvim
-    sudo tar -C /opt/nvim --strip-components=1 -xzf /tmp/nvim.tar.gz
-    ln -sf /opt/nvim/bin/nvim "$LOCAL_BIN/nvim"
-    rm -f /tmp/nvim.tar.gz
-  fi
-
-  command -v starship &>/dev/null || curl -sS https://starship.rs/install.sh | sh -s -- -y
-  command -v uv &>/dev/null       || curl -LsSf https://astral.sh/uv/install.sh | sh
-  go install github.com/joshmedeski/sesh/v2@latest
-
-  if ! command -v yq &>/dev/null; then
-    curl -fsSL "https://github.com/mikefarah/yq/releases/latest/download/yq_linux_${deb_arch}" \
-      -o "$LOCAL_BIN/yq" && chmod +x "$LOCAL_BIN/yq"
-  fi
-
-  if ! command -v lazygit &>/dev/null; then
-    LG_VER="$(gh_latest_tag jesseduffield/lazygit | sed 's/^v//')"
-    curl -fsSL "https://github.com/jesseduffield/lazygit/releases/download/v${LG_VER}/lazygit_${LG_VER}_Linux_${release_arch}.tar.gz" \
-      | tar -xz -C "$LOCAL_BIN" lazygit
-  fi
-
-  if ! command -v delta &>/dev/null; then
-    DELTA_VER="$(gh_latest_tag dandavison/delta)"
-    curl -fsSL "https://github.com/dandavison/delta/releases/download/${DELTA_VER}/git-delta_${DELTA_VER}_${deb_arch}.deb" \
-      -o /tmp/git-delta.deb && sudo dpkg -i /tmp/git-delta.deb && rm -f /tmp/git-delta.deb
-  fi
-
-  if ! command -v k9s &>/dev/null; then
-    curl -fsSL "https://github.com/derailed/k9s/releases/latest/download/k9s_Linux_${deb_arch}.tar.gz" \
-      | tar -xz -C "$LOCAL_BIN" k9s
-  fi
-
-  if ! command -v cargo &>/dev/null; then
-    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-    # shellcheck source=/dev/null
-    source "$HOME/.cargo/env"
-  fi
-  if ! command -v cargo-binstall &>/dev/null; then
-    curl -L --proto '=https' --tlsv1.2 -sSf \
-      https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh | bash
-  fi
-  cargo binstall -y yazi-fm yazi-cli difftastic du-dust navi tealdeer ripgrep_all watchexec-cli
-
-  if [[ ! -d "$HOME/.local/share/fonts/GoMono" ]]; then
-    mkdir -p "$HOME/.local/share/fonts/GoMono"
-    curl -fsSL https://github.com/ryanoasis/nerd-fonts/releases/latest/download/GoMono.zip \
-      -o /tmp/GoMono.zip
-    unzip -qo /tmp/GoMono.zip -d "$HOME/.local/share/fonts/GoMono"
-    rm -f /tmp/GoMono.zip
-    fc-cache -fv >/dev/null
-  fi
-
-  warn "Run your dotfiles setup.sh to stow configs and install pinned Zsh plugins."
-}
-
-# --- 3. Firefox: Xen Homepage + Kali Bookmarks --------------------------------
+# --- 2. Firefox: Xen Homepage + Kali Bookmarks --------------------------------
 install_browser_config() {
   log "Configuring Firefox with Xen (hacking-lab) homepage and Kali bookmarks..."
 
@@ -240,7 +136,7 @@ install_browser_config() {
   log "Firefox policy written to /etc/firefox/policies/policies.json. Restart Firefox to apply."
 }
 
-# --- 4. OSCP & OSEP Stack (incl. Burp Suite & BloodHound CE) ------------------
+# --- 3. OSCP & OSEP Stack (incl. Burp Suite & BloodHound CE) ------------------
 install_oscp_osep() {
   log "Installing OSCP & OSEP Pentesting Stack..."
   apt_update_once
@@ -324,7 +220,7 @@ install_oscp_osep() {
   if [[ ! -f "$OPT_DIR/bloodhound-ce/docker-compose.yml" ]]; then
     curl -fsSL https://ghst.ly/getbhce -o "$OPT_DIR/bloodhound-ce/docker-compose.yml"
   fi
-  sudo systemctl enable --now docker || true
+  # Docker startup policy is managed by the workstation script.
   sudo docker compose -f "$OPT_DIR/bloodhound-ce/docker-compose.yml" up -d
   sleep 8
   BH_PASS="$(sudo docker compose -f "$OPT_DIR/bloodhound-ce/docker-compose.yml" logs bloodhound 2>/dev/null \
@@ -369,7 +265,7 @@ EOF
   [[ -d "$TRANSFER_DIR/Inveigh" ]]         || git clone --depth 1 https://github.com/Kevin-Robertson/Inveigh.git "$TRANSFER_DIR/Inveigh"
 }
 
-# --- 5. Modern Web, API & Cloud (haccer/hacking-lab) --------------------------
+# --- 4. Modern Web, API & Cloud (haccer/hacking-lab) --------------------------
 install_hacking_lab() {
   log "Installing Modern Web, API & Cloud Tools (hacking-lab)..."
 
@@ -401,7 +297,7 @@ install_hacking_lab() {
   fi
 }
 
-# --- 6. Wireless / OSWP -------------------------------------------------------
+# --- 5. Wireless / OSWP -------------------------------------------------------
 install_oswp() {
   log "Installing Wireless / OSWP Tools..."
   apt_update_once
@@ -410,7 +306,7 @@ install_oswp() {
     macchanger reaver asleap iw wireless-tools
 }
 
-# --- 7. Reversing, Binary Exploitation & Mobile -------------------------------
+# --- 6. Reversing, Binary Exploitation & Mobile -------------------------------
 install_reversing() {
   log "Installing Reversing, Binary Exploitation & Mobile Tools..."
   pipx install pwntools || true
@@ -440,9 +336,9 @@ install_reversing() {
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --all)         DO_BASE=true; DO_DOTFILES=true; DO_BROWSER=true; DO_OSCP=true; DO_HACKING_LAB=true; DO_OSWP=true; DO_REVERSING=true ;;
+    --all)         DO_BASE=true; DO_BROWSER=true; DO_OSCP=true; DO_HACKING_LAB=true; DO_OSWP=true; DO_REVERSING=true ;;
     --base)        DO_BASE=true ;;
-    --dotfiles)    DO_DOTFILES=true ;;
+    --dotfiles)    warn "Dotfiles dependencies are now installed by install-ubuntu-workstation.sh --all." ;;
     --browser)     DO_BROWSER=true ;;
     --oscp)        DO_OSCP=true ;;
     --hacking-lab) DO_HACKING_LAB=true ;;
@@ -454,9 +350,12 @@ while [[ $# -gt 0 ]]; do
   shift
 done
 
+if ! $DO_BASE && ! $DO_BROWSER && ! $DO_OSCP && ! $DO_HACKING_LAB && ! $DO_OSWP && ! $DO_REVERSING; then
+  exit 0
+fi
+
 ensure_dirs
 $DO_BASE        && install_base
-$DO_DOTFILES    && install_dotfiles
 $DO_BROWSER     && install_browser_config
 $DO_OSCP        && install_oscp_osep
 $DO_HACKING_LAB && install_hacking_lab
