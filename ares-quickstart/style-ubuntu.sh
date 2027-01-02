@@ -483,7 +483,7 @@ def apply_dots():
 def obsidian():
     if shutil.which('obsidian'): return
     if not have_flat():
-        run('flatpak','remote-add','--user','--if-not-exists','flathub','https://flathub.org/repo/flathub.flatpakrepo')
+        run('flatpak','remote-add','--user','--if-not-exists','flathub','https://dl.flathub.org/repo/flathub.flatpakrepo')
         run('flatpak','install','--user','-y','flathub',app_id)
     if not have_flat(): raise RuntimeError('Obsidian installation not detected')
 
