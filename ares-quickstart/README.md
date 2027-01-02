@@ -99,6 +99,8 @@ pipx uninstall bloodhound
 
 Fresh installations use `bloodhound-ce-python`, the collector for BloodHound CE.
 
+Architecture-specific exception: Donut's upstream native build links an x86-64 library, so the installer skips it on arm64 and Ares Doctor reports it as not applicable. This does not affect the amd64 installation.
+
 Install only the new desktop packages with `bash ares-quickstart/install_packages.sh --desktop-apps`. This includes Tree-sitter CLI 0.26.1+ and native 1Password.
 
 ### 4. Preview the desktop settings
