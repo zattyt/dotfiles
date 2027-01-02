@@ -107,7 +107,7 @@ install_base() {
   sudo apt-get install -y \
     git curl wget zsh tmux jq ca-certificates gnupg lsb-release \
     openssh-client rlwrap \
-    wl-clipboard xdg-utils unzip p7zip-full \
+    wl-clipboard xdg-utils unzip 7zip \
     python3 python3-pip python3-venv pipx golang ruby-full nodejs npm default-jdk \
     docker.io docker-compose-v2 \
     build-essential "${multilib[@]}" mingw-w64 nasm gdb cmake libgtest-dev shellcheck

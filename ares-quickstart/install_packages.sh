@@ -152,12 +152,19 @@ install_browser_config() {
 
 # --- 3. OSCP & OSEP Stack (incl. Burp Suite & BloodHound CE) ------------------
 install_oscp_osep() {
+  local deb_arch burp_type
+  deb_arch="$(dpkg --print-architecture)"
+  case "$deb_arch" in
+    amd64) burp_type=Linux ;;
+    arm64) burp_type=LinuxArm64 ;;
+    *) warn "Unsupported lab architecture: $deb_arch"; return 1 ;;
+  esac
   log "Installing OSCP & OSEP Pentesting Stack..."
   apt_update_once
 
   sudo apt-get install -y \
     nmap masscan wireshark tshark tcpdump smbclient ldap-utils snmp \
-    dnsutils nikto sqlmap hydra john hashcat gobuster
+    bind9-dnsutils nikto sqlmap hydra john hashcat gobuster
 
   # Metasploit Framework
   if ! command -v msfconsole &>/dev/null; then
@@ -167,8 +174,8 @@ install_oscp_osep() {
 
   # Burp Suite Community (unattended install)
   if [[ ! -d "/usr/local/BurpSuiteCommunity" ]]; then
-    log "Downloading and installing Burp Suite Community..."
-    curl -fsSL "https://portswigger-cdn.net/burp/releases/download?product=community&type=Linux" \
+    log "Downloading and installing Burp Suite Community ($deb_arch)..."
+    curl -fsSL "https://portswigger.net/burp/releases/download?product=community&type=$burp_type" \
       -o /tmp/burpsuite_community.sh
     chmod +x /tmp/burpsuite_community.sh
     sudo /tmp/burpsuite_community.sh -q
@@ -191,7 +198,7 @@ install_oscp_osep() {
   if [[ ! -d "$OPT_DIR/ligolo-ng" ]]; then
     mkdir -p "$OPT_DIR/ligolo-ng"
     LIG_VER="$(gh_latest_tag nicocha30/ligolo-ng | sed 's/^v//')"
-    curl -fsSL "https://github.com/nicocha30/ligolo-ng/releases/download/v${LIG_VER}/ligolo-ng_proxy_${LIG_VER}_linux_amd64.tar.gz" \
+    curl -fsSL "https://github.com/nicocha30/ligolo-ng/releases/download/v${LIG_VER}/ligolo-ng_proxy_${LIG_VER}_linux_${deb_arch}.tar.gz" \
       | tar -xz -C "$OPT_DIR/ligolo-ng"
     curl -fsSL "https://github.com/nicocha30/ligolo-ng/releases/download/v${LIG_VER}/ligolo-ng_agent_${LIG_VER}_linux_amd64.tar.gz" \
       | tar -xz -C "$TRANSFER_DIR"
@@ -202,17 +209,28 @@ install_oscp_osep() {
 
   if ! command -v chisel &>/dev/null; then
     CHISEL_VER="$(gh_latest_tag jpillora/chisel | sed 's/^v//')"
-    curl -fsSL "https://github.com/jpillora/chisel/releases/download/v${CHISEL_VER}/chisel_${CHISEL_VER}_linux_amd64.gz" \
+    curl -fsSL "https://github.com/jpillora/chisel/releases/download/v${CHISEL_VER}/chisel_${CHISEL_VER}_linux_${deb_arch}.gz" \
       | gunzip > "$LOCAL_BIN/chisel" && chmod +x "$LOCAL_BIN/chisel"
-    cp "$LOCAL_BIN/chisel" "$TRANSFER_DIR/chisel_linux_amd64"
-    curl -fsSL "https://github.com/jpillora/chisel/releases/download/v${CHISEL_VER}/chisel_${CHISEL_VER}_windows_amd64.gz" \
-      | gunzip > "$TRANSFER_DIR/chisel_windows_amd64.exe"
+    if [[ "$deb_arch" == amd64 ]]; then
+      cp "$LOCAL_BIN/chisel" "$TRANSFER_DIR/chisel_linux_amd64"
+    else
+      curl -fsSL "https://github.com/jpillora/chisel/releases/download/v${CHISEL_VER}/chisel_${CHISEL_VER}_linux_amd64.gz" \
+        | gunzip > "$TRANSFER_DIR/chisel_linux_amd64"
+    fi
+    local chisel_win_zip
+    chisel_win_zip="$(mktemp)"
+    curl -fsSL "https://github.com/jpillora/chisel/releases/download/v${CHISEL_VER}/chisel_${CHISEL_VER}_windows_amd64.zip" -o "$chisel_win_zip"
+    unzip -p "$chisel_win_zip" '*.exe' > "$TRANSFER_DIR/chisel_windows_amd64.exe"
+    rm -f "$chisel_win_zip"
   fi
 
   # Active Directory & Red Team (pipx)
-  for pkg in impacket netexec certipy-ad bloodhound coercer manspider enum4linux-ng; do
+  for pkg in impacket certipy-ad bloodhound coercer manspider; do
     pipx install "$pkg" || pipx upgrade "$pkg"
   done
+  # These projects are not distributed under their names on PyPI.
+  pipx install git+https://github.com/Pennyw0rth/NetExec || pipx upgrade netexec
+  pipx install git+https://github.com/cddmp/enum4linux-ng || pipx upgrade enum4linux-ng
 
   # Ruby gems
   sudo gem install evil-winrm wpscan
@@ -281,6 +299,12 @@ EOF
 
 # --- 4. Modern Web, API & Cloud (haccer/hacking-lab) --------------------------
 install_hacking_lab() {
+  local deb_arch
+  deb_arch="$(dpkg --print-architecture)"
+  case "$deb_arch" in
+    amd64|arm64) ;;
+    *) warn "Unsupported lab architecture: $deb_arch"; return 1 ;;
+  esac
   log "Installing Modern Web, API & Cloud Tools (hacking-lab)..."
 
   go install -v github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest
@@ -306,7 +330,7 @@ install_hacking_lab() {
 
   if ! command -v azurehound &>/dev/null; then
     AZ_VER="$(gh_latest_tag SpecterOps/AzureHound)"
-    curl -fsSL "https://github.com/SpecterOps/AzureHound/releases/download/${AZ_VER}/azurehound-linux-amd64.zip" \
+    curl -fsSL "https://github.com/SpecterOps/AzureHound/releases/download/${AZ_VER}/AzureHound_${AZ_VER}_linux_${deb_arch}.zip" \
       -o /tmp/azhound.zip && unzip -qo /tmp/azhound.zip -d "$LOCAL_BIN" && rm -f /tmp/azhound.zip
   fi
 }
@@ -315,9 +339,21 @@ install_hacking_lab() {
 install_oswp() {
   log "Installing Wireless / OSWP Tools..."
   apt_update_once
-  sudo apt-get install -y \
-    aircrack-ng kismet hostapd-wpe hcxdumptool hcxtools \
-    macchanger reaver asleap iw wireless-tools
+  local pkg
+  local -a available=() unavailable=()
+  for pkg in aircrack-ng kismet hostapd-wpe hcxdumptool hcxtools macchanger reaver asleap iw wireless-tools; do
+    if LC_ALL=C apt-cache policy "$pkg" | grep -E 'Candidate: [0-9]' >/dev/null; then
+      available+=("$pkg")
+    else
+      unavailable+=("$pkg")
+    fi
+  done
+  if (( ${#unavailable[@]} )); then
+    warn "Wireless packages unavailable from the configured Ubuntu repositories (not installed): ${unavailable[*]}"
+  fi
+  if (( ${#available[@]} )); then
+    sudo apt-get install -y "${available[@]}"
+  fi
 }
 
 # --- 6. Reversing, Binary Exploitation & Mobile -------------------------------
