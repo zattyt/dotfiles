@@ -77,7 +77,22 @@ apt_update_once() {
 }
 
 gh_latest_tag() {
-  curl -fsSL "https://api.github.com/repos/$1/releases/latest" | jq -r '.tag_name'
+  local repo="$1" tag url prefix
+  if tag="$(curl -fsSL "https://api.github.com/repos/$repo/releases/latest" | jq -er '.tag_name | strings | select(length > 0)')"; then
+    printf '%s\n' "$tag"
+    return 0
+  fi
+
+  # The unauthenticated API can return 403/429; use GitHub's official latest-release redirect.
+  printf 'GitHub API release lookup failed for %s; trying the release page.\n' "$repo" >&2
+  prefix="https://github.com/$repo/releases/tag/"
+  url="$(curl -fsSL -o /dev/null -w '%{url_effective}' "https://github.com/$repo/releases/latest")" || return 1
+  tag="${url#"$prefix"}"
+  if [[ "$url" != "$prefix"* || ! "$tag" =~ ^[a-zA-Z0-9._+-]+$ ]]; then
+    printf 'Unable to determine the latest release tag for %s (redirect: %s).\n' "$repo" "$url" >&2
+    return 1
+  fi
+  printf '%s\n' "$tag"
 }
 
 # --- 1. Additional Base Packages ---------------------------------------------
