@@ -107,6 +107,21 @@ Reboot the guest and sign in. Olympus should open once. Launch Neovim from Ghost
 
 The base step adds your account to the Docker group, which grants root-level access. The scripts download third-party releases and run upstream installers. Review them before running, especially on an existing machine. Replaced user configuration files may be moved under `~/.local/state/last-train/backups/`.
 
+## Optional wireless source builds
+
+The wireless package profile installs Kismet from its signed official Ubuntu 26.04 release repository and uses `iw` rather than legacy `wireless-tools`. Kismet may ask about capture privileges during installation.
+
+Asleap and hostapd-wpe are not in the Ubuntu archive. These separate native package builders use pinned packaging source tags in a disposable Ubuntu 26.04 Docker container. They build for your existing guest architecture, leave development dependencies inside the container, and do not add Kali APT repositories.
+
+To build and install the packages locally, run these from the repository root after the workstation setup:
+
+```bash
+bash ares-quickstart/wireless/build-asleap.sh --install
+bash ares-quickstart/wireless/build-hostapd-wpe.sh --install
+```
+
+Omit `--install` to build only. Package artifacts and logs are retained under `~/.local/state/ares/wireless-builds/` (or the configured XDG state directory). The hostapd-wpe build includes a separately packaged legacy SSL runtime dependency and does not replace Ubuntu's system OpenSSL. Review and use these packages only in the isolated lab VM. The build wrappers are opt-in and not yet tested on a live VM.
+
 ## Olympus
 
 Olympus is the GTK4 and libadwaita control center for Ares. The styling script installs its dependencies, launcher and one-time welcome entry. Keep the checkout at its current location. The launcher uses the code in [olympus](olympus/) directly. Closing Olympus leaves no background process.

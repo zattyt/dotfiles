@@ -235,8 +235,9 @@ install_oscp_osep() {
     rm -f "$chisel_win_zip"
   fi
 
-  # Active Directory & Red Team (pipx)
-  for pkg in impacket certipy-ad bloodhound coercer; do
+  # Active Directory & Red Team (pipx).
+  # The bloodhound distribution provides the bloodhound-python executable.
+  for pkg in impacket certipy-ad bloodhound coercer bloodyAD; do
     pipx install "$pkg" || pipx upgrade "$pkg"
   done
   # MANSPIDER's upstream documents installation from Git; its distribution is man-spider.
@@ -244,6 +245,13 @@ install_oscp_osep() {
   # These projects are not distributed under their names on PyPI.
   pipx install git+https://github.com/Pennyw0rth/NetExec || pipx upgrade netexec
   pipx install git+https://github.com/cddmp/enum4linux-ng || pipx upgrade enum4linux-ng
+
+  # NTHSec's nxcspray is a standalone shell application; NetExec is installed above.
+  if ! command -v nxcspray &>/dev/null; then
+    [[ -d "$OPT_DIR/nxcspray" ]] || git clone --depth 1 https://github.com/NTHSec/nxcspray.git "$OPT_DIR/nxcspray"
+    bash -n "$OPT_DIR/nxcspray/nxcspray"
+    install -m 0755 "$OPT_DIR/nxcspray/nxcspray" "$LOCAL_BIN/nxcspray"
+  fi
 
   # Ruby gems
   sudo gem install evil-winrm wpscan
@@ -354,7 +362,7 @@ install_oswp() {
   apt_update_once
   local pkg
   local -a available=() unavailable=()
-  for pkg in aircrack-ng kismet hostapd-wpe hcxdumptool hcxtools macchanger reaver asleap iw wireless-tools; do
+  for pkg in aircrack-ng hcxdumptool hcxtools macchanger reaver iw; do
     if LC_ALL=C apt-cache policy "$pkg" | grep -E 'Candidate: [0-9]' >/dev/null; then
       available+=("$pkg")
     else
@@ -367,6 +375,19 @@ install_oswp() {
   if (( ${#available[@]} )); then
     sudo apt-get install -y "${available[@]}"
   fi
+
+  local wireless_dir
+  wireless_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/wireless" && pwd)"
+  if ! bash "$wireless_dir/install-kismet.sh"; then
+    warn "Kismet setup failed. Retry wireless/install-kismet.sh after checking the error."
+  fi
+  # The source builds are explicit so their untested legacy dependencies do not
+  # stop first boot or unexpectedly install a legacy SSL library on the host.
+  for pkg in asleap hostapd-wpe; do
+    if ! dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | grep -Fxq 'install ok installed'; then
+      warn "$pkg is a separate native build: bash $wireless_dir/build-$pkg.sh --install"
+    fi
+  done
 }
 
 # --- 6. Reversing, Binary Exploitation & Mobile -------------------------------

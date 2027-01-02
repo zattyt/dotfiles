@@ -13,7 +13,7 @@ Checked the official Ubuntu binary package indexes for both architectures, inclu
 | 7-Zip | Use canonical `7zip`; it provides the older `p7zip-full` name. |
 | `gcc-multilib` | amd64 only; already gated by architecture. |
 | VirtualBox guest packages | Not published for arm64; already guarded by package availability and VM detection. |
-| `kismet`, `hostapd-wpe`, `asleap`, `wireless-tools` | No packages in the checked Ubuntu 26.04 indexes on either architecture. The wireless profile reports these as unavailable instead of aborting the installation. They are not installed or silently replaced. |
+| `kismet`, `hostapd-wpe`, `asleap`, `wireless-tools` | Absent from the Ubuntu archive. Kismet uses its signed vendor repository, the two source builds are separate opt-in steps, and `iw` replaces `wireless-tools`. |
 | Other explicit Ubuntu package names in the scripts | Present for both architectures in the checked indexes. Package presence does not guarantee dependency resolution or runtime behavior. |
 
 Official index locations: [amd64](https://archive.ubuntu.com/ubuntu/dists/resolute/) and [arm64](https://ports.ubuntu.com/ubuntu-ports/dists/resolute/).
@@ -28,13 +28,19 @@ Official index locations: [amd64](https://archive.ubuntu.com/ubuntu/dists/resolu
 
 Checked GitHub release metadata for the existing direct release assets and availability of the existing GitHub clone repositories. The workstation release assets for Neovim, yq, LazyGit, Delta and k9s are published for both architectures. Go Mono and Bibata are architecture-independent assets. Direct Google Fonts and workstation installer URLs responded successfully. The existing Go module paths resolved on the Go module proxy.
 
-## Optional wireless packages
+## Wireless package sources
 
-- [Kismet's official package repository](https://kismetwireless.net/packages/) publishes Ubuntu 26.04 packages for AMD64 and ARM64. It can be added separately after reviewing the vendor signing key and capture-privilege prompt.
-- Kali maintains packages for [hostapd-wpe](https://www.kali.org/tools/hostapd-wpe/) and [asleap](https://www.kali.org/tools/asleap/). Use a separately tested native package build for Ubuntu or an isolated Kali environment; do not mix the Kali APT repository with Ubuntu.
-- `wireless-tools` is obsolete on modern Ubuntu. The existing `iw` package is the supported replacement for modern wireless configuration.
+- [Kismet's official package repository](https://kismetwireless.net/packages/) publishes Ubuntu 26.04 packages for AMD64 and ARM64. The wireless profile invokes `wireless/install-kismet.sh`. The repository signature and package version 2026-10-R1 were verified for both architectures. The signing key is pinned to the primary fingerprint observed from the vendor's HTTPS key URL; key rotations require review.
+- The [asleap](https://www.kali.org/tools/asleap/) and [hostapd-wpe](https://www.kali.org/tools/hostapd-wpe/) build wrappers use pinned Kali packaging source tags in an Ubuntu 26.04 container on the host architecture. No Kali APT source is added. Build-only is the default; pass `--install` to install the generated native .deb files. The hostapd-wpe build also builds its separate legacy SSL dependency; only the runtime library is exported alongside hostapd-wpe. Ubuntu's system OpenSSL is not replaced. Neither source build has been run through on either architecture.
+- The existing `iw` package replaces obsolete `wireless-tools`.
 
-No additional third-party APT sources or legacy source builds are automatically installed by this audit.
+The two builds are intentionally separate from first boot so compiler or legacy dependency failures do not block the desktop setup. See the README for commands.
+
+## Added applications
+
+- `bloodyAD` uses the verified PyPI distribution (published universal wheel).
+- `bloodhound` already installs the `bloodhound-python` CLI. No duplicate package is necessary.
+- `nxcspray` is installed from NTHSec's GitHub project, alongside the existing NetExec installation. The shell script is syntax-checked before installing it on PATH.
 
 ## Still requires a live VM test
 
