@@ -99,6 +99,14 @@ pipx uninstall bloodhound
 
 Fresh installations use `bloodhound-ce-python`, the collector for BloodHound CE.
 
+The BloodHound CE desktop entry appears in **Ares > System** (or search for BloodHound CE). Clicking it starts the existing Compose stack, waits for the local web interface and opens Firefox at `http://127.0.0.1:8080`. It does not change Docker startup policy. The containers keep running after Firefox closes; use `bhce down` to stop them and `bhce pass` to retrieve the initial password. For an existing installation, register the launcher alone without reinstalling packages or starting containers:
+
+```bash
+bash ares-quickstart/bloodhound/install-launcher.sh
+```
+
+If the entry does not appear immediately, reopen the Ares menu or sign out and back in. Launcher errors are recorded in `${XDG_STATE_HOME:-$HOME/.local/state}/ares/bloodhound-launch.log`.
+
 Architecture-specific exception: Donut's upstream native build links an x86-64 library, so the installer skips it on arm64 and Ares Doctor reports it as not applicable. This does not affect the amd64 installation.
 
 Install only the new desktop packages with `bash ares-quickstart/install_packages.sh --desktop-apps`. This includes Tree-sitter CLI 0.26.1+ and native 1Password.
