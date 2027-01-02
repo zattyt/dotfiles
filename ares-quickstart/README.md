@@ -50,6 +50,30 @@ The base step adds your account to the Docker group, which grants root-level acc
 - **Scrolling** — Mouse and touchpad both default to natural scrolling. Pass `--mouse-scroll traditional --touchpad-scroll natural` to the styling script for a conventional wheel and Mac-like trackpad. Either flag accepts `keep` to leave that device unchanged.
 - **Wallpapers** — Open Settings → Appearance for Last Train, Ferry Lights and Winter Bell, including both ultrawide variants. Pass `--refresh` to the styling script to refresh all five cached images. Reopen Settings if the list was already open.
 
+## Boot, sign-in and lock screen
+
+The full styling command runs [startup/setup.sh](startup/setup.sh) automatically. Keep the startup directory beside the styling script. Use `--skip-startup` to leave Plymouth, GDM and the account picture alone. Switching styles with `--desktop-only` also skips these system changes.
+
+- **Boot** uses the Fractured Portrait. Sixteen bands align with Plymouth progress, the eye brightens at the end and the bar tracks progress. The theme supports boot messages, questions and masked password prompts. Ubuntu must have graphical splash enabled. Fast VMs may show only the last frames.
+- **Sign-in** uses the same portrait to the right of GDM’s centered controls, a coral focus outline and the Medallion account picture. Boot and sign-in themes apply system-wide. The avatar applies to the installing user. Automatic login bypasses the greeter.
+- **Lock** uses GNOME 50’s native blur and large clock over the active wallpaper, which defaults to Last Train. Changing the wallpaper changes the lock background too. Press Super + L to check it. Lock timing and authentication rules stay unchanged.
+
+The helper builds a separate resource from Ubuntu Yaru’s GDM theme, registers both themes with Ubuntu alternatives and rebuilds existing boot images. It saves the original selections and account picture under `/var/lib/ares-startup`. Reboot after successful setup. If Yaru receives an update, rerun the startup command to rebuild from the updated theme.
+
+To apply just the startup artwork to an existing Ares installation, run this from the repository root.
+
+```bash
+bash ares-quickstart/startup/setup.sh apply
+```
+
+To restore just the previous boot and sign-in themes and avatar, use the following command as the original desktop user. If needed, switch to a text console with Ctrl + Alt + F3, sign in and change to the checkout first.
+
+```bash
+bash ares-quickstart/startup/setup.sh undo
+```
+
+If a boot image rebuild fails, check the rollback output and resolve the error before rebooting. Undo leaves the inactive theme files and installed dependencies on disk.
+
 ## Desktop presets
 
 Last Train is the default. Use `carbonfox` or `kanagawa` for the other presets. After the full setup, switch styles from the repository root without repeating shell or vault setup.
@@ -102,4 +126,4 @@ Disable the custom GNOME extension from a terminal if it interferes with the des
 gnome-extensions disable last-train@zattyt.local
 ```
 
-Run `bash ares-quickstart/style-ubuntu.sh --undo` to restore saved GNOME preferences. This leaves the hostname, Docker policy, installed software, login shell, dotfile links, generated files and vault data in place. To return the entire VM to its first-boot state, restore your snapshot.
+Run `bash ares-quickstart/style-ubuntu.sh --undo` to restore saved GNOME preferences, the previous boot and login themes and the account picture. Add `--skip-startup` to restore only the GNOME preferences. This leaves the hostname, Docker policy, installed software, login shell, dotfile links, generated files and vault data in place. To return the entire VM to its first-boot state, restore your snapshot.

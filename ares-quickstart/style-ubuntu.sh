@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Last Train | Ubuntu GNOME, workstation apps and local vault. Run from a terminal inside the VM.
 set -eu
+export ARES_STARTUP_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/startup"
 exec /usr/bin/python3 - "$@" <<'PY'
 import argparse, json, os, shutil, subprocess, sys
 from pathlib import Path
@@ -9,7 +10,7 @@ from gi.repository import Gio, GLib
 parser = argparse.ArgumentParser(prog='style-ubuntu.sh', description='Apply your Last Train desktop style to this GNOME user. Installs workstation apps and configures your local Obsidian vault.')
 mode = parser.add_mutually_exclusive_group()
 mode.add_argument('--preview', action='store_true', help='Show settings without changing anything')
-mode.add_argument('--undo', action='store_true', help='Restore GNOME preferences only. Apps, files, login shell and dotfile links remain.')
+mode.add_argument('--undo', action='store_true', help='Restore GNOME preferences, startup themes and avatar. Apps, files, login shell and dotfile links remain.')
 parser.add_argument('--wallpaper', type=Path, help='Use a local PNG or JPEG. Keep it in its current location.')
 parser.add_argument('--scene',choices=['last-train','winter-bell','ferry-lights','winter-bell-wide','ferry-lights-wide'],help='Repository artwork (default: last-train)')
 parser.add_argument('--refresh',action='store_true',help='Refresh all five GNOME wallpapers from the checkout or GitHub')
@@ -17,6 +18,7 @@ parser.add_argument('--identity',choices=['last-train','carbonfox','kanagawa'],d
 parser.add_argument('--logo',choices=['marble','compact','etch','scene'],default='marble',
                     help='Fastfetch portrait or the desktop preset artwork')
 parser.add_argument('--gap',type=int,default=10,help='Space in logical pixels around tiles, 0 to 48')
+parser.add_argument('--skip-startup',action='store_true',help='Leave boot, login and account picture alone')
 parser.add_argument('--desktop-only',action='store_true',help='Skip workstation, shell and vault provisioning when switching presets')
 parser.add_argument('--shortcuts',action='store_true',help='Print the desktop shortcut list and exit')
 for device in ('mouse','touchpad'):
@@ -92,7 +94,10 @@ def save(data):
     tmp.write_text(json.dumps(data,indent=2)+'\n')
     tmp.replace(state)
 
+startup=Path(os.environ['ARES_STARTUP_DIR'])/'setup.sh'
 if args.undo:
+    if not args.skip_startup and Path('/var/lib/ares-startup/active').is_file():
+        subprocess.run(['bash',startup,'undo'],check=True)
     if not state.exists():
         sys.exit('No saved desktop settings to restore.')
     pending = restore(json.loads(state.read_text()))
@@ -1563,6 +1568,16 @@ if path:
                       'primary-color':base,'secondary-color':secondary})
 else:
     print('Keeping current wallpaper.')
+# GNOME 50 blurs the desktop background behind its built-in lock clock.
+if path: print('Lock screen follows the desktop with GNOME blur and clock.')
+if not args.skip_startup and not args.desktop_only:
+    if args.preview:
+        print('Would install Ares Plymouth, GDM background and account avatar and rebuild boot images.')
+    elif startup.is_file():
+        attempt('Ares startup',lambda: run('bash',startup,'apply'))
+    else:
+        print('Startup assets missing. Run from the full ares-quickstart checkout.',file=sys.stderr)
+        errors.append('startup files')
 if args.preview:
     print('Preview only.',len(plan),'changes.')
     sys.exit(0)

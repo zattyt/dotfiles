@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Ares
+Description=Fractured Portrait
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/ares
+ScriptFile=/usr/share/plymouth/themes/ares/ares.script
