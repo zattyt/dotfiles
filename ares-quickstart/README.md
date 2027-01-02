@@ -8,7 +8,25 @@ Target Ubuntu Desktop 26.04 LTS with GNOME Shell 50 on ARM64 or x86-64. Use the 
 
 Run setup from a GNOME terminal as your regular user. Let each script request sudo when needed.
 
-### One-command setup
+### One-command bootstrap
+
+On a fresh Ubuntu Desktop VM, run the bootstrap from a GNOME terminal. Once Ares is merged into `main`, use:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/zattyt/dotfiles/main/ares-quickstart/bootstrap.sh | bash
+```
+
+To test the pull request branch before merging, use:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/zattyt/dotfiles/ares-quickstart/ares-quickstart/bootstrap.sh | bash -s -- --ref ares-quickstart
+```
+
+The bootstrap installs missing Git/GitHub CLI prerequisites, clones the selected branch into `~/dotfiles`, and signs in to GitHub if authentication is needed for the private personal-design submodule. Use a GitHub account with access to that repository. It then runs `setup.sh` in the permanent checkout. Existing matching checkouts are reused without pulling or switching branches; unrelated directories are rejected. Pass `--dir PATH` to choose another checkout location, or `--with-preview` to display desktop settings before applying them.
+
+If curl is missing, install it first with `sudo apt-get update && sudo apt-get install -y curl`. Only run the bootstrap from a branch you trust. To review it first, download the same URL with `curl -fsSL URL -o bootstrap.sh`, inspect the file, then run `bash bootstrap.sh` with the same optional arguments (including `--ref ares-quickstart` when testing the PR).
+
+### Setup from an existing checkout
 
 After cloning the repository into a permanent location, run:
 
@@ -79,6 +97,7 @@ Reboot the guest and sign in. Olympus should open once. Launch Neovim from Ghost
 
 | Script | Scope |
 | --- | --- |
+| [bootstrap.sh](bootstrap.sh) | Downloadable entry point; prepares the permanent checkout, authenticates for the private submodule when needed, and launches setup. |
 | [setup.sh](setup.sh) | First-boot entry point; runs the three installers in order and stops on failure. |
 | [install-ubuntu-workstation.sh](install-ubuntu-workstation.sh) | `--base` installs compilers, runtimes and Docker. `--dotfiles` installs command-line dependencies and fonts. `--all` runs both in order. |
 | [install_packages.sh](install_packages.sh) | Installs additional lab packages and Firefox customization. Requires the workstation setup first. Does not change Docker's startup policy. |
