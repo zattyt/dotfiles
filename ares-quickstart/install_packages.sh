@@ -500,8 +500,13 @@ if $reset_bookmarks; then
   if $plan_only; then printf '%s\n' "Clear policy-managed bookmarks only; Firefox must restart once."; exit 0; fi
   policy=/etc/firefox/policies/policies.json
   if [[ ! -r "$policy" ]]; then warn "No readable Firefox policy to reset."; exit 1; fi
-  # Mozilla's Bookmarks policy interprets an empty array as removing bookmarks
-  # inserted by that policy. Do not write to profile databases or personal bookmarks.
+  # Mozilla removes prior policy bookmarks and their policy-created folders.
+  # Personal bookmarks placed inside those folders can also be affected.
+  warn "Move any personal bookmarks out of the old policy-created folders (or export a backup) before continuing."
+  if [[ ! -t 0 ]]; then warn "The bookmark reset requires interactive confirmation."; exit 1; fi
+  read -r -p "Type RESET to clear the old generated bookmarks: " answer
+  if [[ "$answer" != RESET ]]; then printf '%s\n' "Bookmark reset cancelled."; exit 0; fi
+  # Never write directly to the Firefox profile database.
   updated="$(jq -e 'if (.policies | type) == "object" then .policies.Bookmarks = [] else error("Invalid Firefox policy") end' "$policy")"
   printf '%s\n' "$updated" | sudo tee "$policy" >/dev/null
   printf '%s\n' "Fully quit and reopen Firefox once to apply the reset, then run --browser and restart Firefox again."

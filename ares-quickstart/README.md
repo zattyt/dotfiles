@@ -130,7 +130,7 @@ On a fresh install, `--all` creates this configuration. For an existing browser 
 bash ares-quickstart/install_packages.sh --reset-browser-bookmarks
 ```
 
-Fully quit and reopen Firefox once. This clears only bookmarks added through the Bookmarks policy; personal bookmarks and profile files are left alone. Then run:
+The reset asks for confirmation. Before confirming, move any manually added bookmarks out of old policy-created folders (or export a bookmark backup), because Firefox may remove those folders. It does not edit profile files directly. Fully quit and reopen Firefox once, then run:
 
 ```bash
 bash ares-quickstart/install_packages.sh --browser
