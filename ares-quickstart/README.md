@@ -52,7 +52,7 @@ The base step adds your account to the Docker group, which grants root-level acc
 
 ## Boot, sign-in and lock screen
 
-The full styling command runs [startup/setup.sh](startup/setup.sh) automatically. Keep the startup directory beside the styling script. Use `--skip-startup` to leave Plymouth, GDM and the account picture alone. Switching styles with `--desktop-only` also skips these system changes.
+The full styling command runs [startup/setup.sh](startup/setup.sh) automatically. Keep the `startup/` and `shell/` directories beside the styling script. Use `--skip-startup` to leave Plymouth, GDM and the account picture alone. Switching styles with `--desktop-only` also skips these system changes.
 
 - **Boot** uses the Fractured Portrait. Sixteen bands align with Plymouth progress, the eye brightens at the end and the bar tracks progress. The theme supports boot messages, questions and masked password prompts. Ubuntu must have graphical splash enabled. Fast VMs may show only the last frames.
 - **Sign-in** uses the same portrait to the right of GDM’s centered controls, a coral focus outline and the Medallion account picture. Boot and sign-in themes apply system-wide. The avatar applies to the installing user. Automatic login bypasses the greeter.
@@ -84,6 +84,14 @@ bash ares-quickstart/style-ubuntu.sh --shortcuts
 ```
 
 Sign out and back in to reload the extension. Use Super + / for the launcher and Super + T to toggle tiling.
+
+### Last Train panel
+
+Last Train groups the launcher and five numbered workspaces, the calendar clock and the system controls into three compact panels with 1px coral borders. Click a workspace number to switch. Super still opens the GNOME overview. Quick Settings keeps its native controls. Transient notification banners use the system clock format while calendar history keeps relative times.
+
+The right panel samples the guest’s CPU and memory every three seconds. Memory is displayed in GiB, using total minus available memory. At widths below 1120 logical pixels the tiling button hides. Below 1060 the meters hide and stop sampling. Below 800 the workspace strip hides too. Keyboard shortcuts remain available.
+
+To update an existing Last Train setup, run the desktop-only command above and sign out and back in. Include any custom wallpaper, gap or scrolling options again. Other presets keep their original panel.
 
 ### Fastfetch artwork
 

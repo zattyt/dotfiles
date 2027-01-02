@@ -859,7 +859,8 @@ MENU_CSS=r'''.ares-popup .popup-menu-content { background-color: @BG@; padding: 
 .ares-count, .ares-keys { font-family: "GoMono Nerd Font Mono", monospace; color: #b6c8d8; font-size: 12px; }
 .ares-keys { border-top: 1px solid #7998ad55; padding-top: 9px; }
 '''
-EXT_CODE=r'''import {AresBrowser} from './applications.js';
+EXT_CODE=r'''import {Hybrid} from './hybrid.js';
+import {AresBrowser} from './applications.js';
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -922,7 +923,7 @@ export default class Desktop extends Extension {
         this.bindings=[]; this.signals=[]; this.floating=new WeakSet(); this.auto=false;
         this.keys=this.getSettings();
         this.previous=Main.panel.get_style();
-        Main.panel.set_style('background-color: '+this.p.bg+'; border-radius: 10px; margin: 2px 6px; color: #f2f4f8;');
+        if(!this.p.hybrid) Main.panel.set_style('background-color: '+this.p.bg+'; border-radius: 10px; margin: 2px 6px; color: #f2f4f8;');
         this.strip=new St.BoxLayout({style:'spacing: 3px;'});
         Main.panel._leftBox.insert_child_at_index(this.strip,0);
         this.buttons=[];
@@ -931,13 +932,15 @@ export default class Desktop extends Extension {
             this.strip.add_child(b); b.connect('clicked',fn); return b;
         };
         this.browser=new AresBrowser(this);
-        labels.forEach((label,i)=>this.buttons.push(add(String(i+1),label,()=>this.switchTo(i))));
+        labels.forEach((label,i)=>this.buttons.push(add(this.p.hybrid?String(i+1).padStart(2,'0'):String(i+1),label,()=>this.switchTo(i))));
         this.toggle=add('Float','Toggle automatic tiling',()=>this.toggleTile());
+        if(this.p.hybrid) this.hybrid=new Hybrid(this);
         const observe=(obj,name,cb)=>this.signals.push([obj,obj.connect(name,cb)]);
         observe(manager(),'active-workspace-changed',()=>{this.paint();this.queue();});
         for (const event of ['map','destroy','minimize','unminimize'])
             observe(global.window_manager,event,()=>this.queue());
-        observe(Main.layoutManager,'monitors-changed',()=>this.queue());
+        observe(Main.layoutManager,'monitors-changed',()=>{this.hybrid?.resize();this.queue();});
+        if(this.hybrid) observe(St.ThemeContext.get_for_stage(global.stage),'notify::scale-factor',()=>this.hybrid.resize());
         this.paint();
         const actions={
             'ares-browse':()=>this.browser.toggle(),launcher:()=>this.launcher(),tile:()=>this.toggleTile(),float:()=>this.floatWindow(),
@@ -973,7 +976,8 @@ export default class Desktop extends Extension {
     switchTo(i){manager().get_workspace_by_index(i)?.activate(global.get_current_time());}
     paint(){
         const on='background-color: '+this.p.accent+'; color: '+this.p.bg+'; ';
-        const base='border-radius: 8px; padding: 0 8px; font-weight: bold;';
+        const base=this.p.hybrid?'border-radius: 11px; margin: 3px 0; padding: 0 4px; font-weight: bold;':
+            'border-radius: 8px; padding: 0 8px; font-weight: bold;';
         this.buttons.forEach((b,i)=>b.set_style(base+(desk().index()===i?on:'')));
         this.toggle.set_label(this.auto?'Tile':'Float');
         this.toggle.set_style(base+'color: '+this.p.accent+';');
@@ -1103,12 +1107,13 @@ export default class Desktop extends Extension {
     }
     disable(){
         if(this.timer){GLib.Source.remove(this.timer);this.timer=0;}
+        this.hybrid?.destroy();this.hybrid=null;
         this.browser?.destroy();this.browser=null;
         this.dialog?.destroy();
         for(const [obj,id] of this.signals) obj.disconnect(id);
         for(const name of this.bindings) Main.wm.removeKeybinding(name);
         this.strip?.destroy();
-        Main.panel.set_style(this.previous??'');
+        if(!this.p.hybrid) Main.panel.set_style(this.previous??'');
         this.keys=null; this.buttons=[];this.signals=[];this.bindings=[];
     }
 }
@@ -1243,6 +1248,10 @@ def install_desktop():
         ET.ElementTree(tree).write(Path(tmp)/filename,encoding='utf-8')
         run('glib-compile-schemas','--strict',tmp)
         for f in (filename,'gschemas.compiled'):write(root/'schemas'/f,(Path(tmp)/f).read_bytes())
+    shell_dir=startup.parent.parent/'shell'
+    hybrid=args.identity=='last-train'
+    shell_css=(shell_dir/'hybrid.css').read_text() if hybrid else ''
+    write(root/'hybrid.js',(shell_dir/'hybrid.js').read_bytes())
     write(root/'extension.js',EXT_CODE)
     write(root/'medallion.png',startup.with_name('medallion.png').read_bytes())
     write(root/'applications.js',MENU_JS)
@@ -1252,11 +1261,11 @@ def install_desktop():
     frame=('#dashtodockContainer #dash .dash-background, #dashtodockContainer .dash-background { '
            'border-radius: 16px; box-shadow: 0 0 0 1px #ff9182; }\n' if args.identity=='last-train' else '')
     write(root/'stylesheet.css',MENU_CSS.replace('@BG@',base).replace('@ACCENT@',accent)+frame+
-        '#panel .panel-button:hover { background-color: '+secondary+'; color: '+base+'; border-radius: 8px; }\n'
-        '.notification-banner { background-color: '+base+'; border-radius: 12px; border-left: 3px solid '+accent+'; }\n'
+        '#panel .panel-button:hover { background-color: '+secondary+'; color: '+base+'; border-radius: 8px; }\n'+
+        (shell_css if hybrid else '.notification-banner { background-color: '+base+'; border-radius: 12px; border-left: 3px solid '+accent+'; }\n')+
         '.last-train-launcher { background-color: '+base+'; border-radius: 16px; border: 1px solid '+secondary+'; }\n')
     write(root/'files.py',FILE_SEARCH)
-    json_save(root/'identity.json',{'bg':base,'accent':accent,'gap':args.gap})
+    json_save(root/'identity.json',{'bg':base,'accent':accent,'gap':args.gap,'hybrid':hybrid})
     json_save(root/'metadata.json',{'uuid':EXT_ID,'name':'Ares Desktop','description':'Workspace panel, launcher and optional window tiling','shell-version':['50'],'settings-schema':SCHEMA,'version':2})
     shell=settings('org.gnome.shell')
     if not shell:raise RuntimeError('GNOME Shell settings unavailable')
