@@ -61,6 +61,19 @@ bash ares-quickstart/style-ubuntu.sh --shortcuts
 
 Sign out and back in to reload the extension. Use Super + / for the launcher and Super + T to toggle tiling.
 
+### Fastfetch artwork
+
+The Fallen God portrait is independent of the wallpaper. The styling script embeds the artwork and displays a small Ares header in interactive terminals. Set `NO_COLOR=1` to skip the header.
+
+| Option | Artwork | Size in cells |
+| --- | --- | --- |
+| `--logo marble` | Default shaded portrait | 46 × 23 |
+| `--logo compact` | Simplified icon for split panes | 32 × 16 |
+| `--logo etch` | Colored ASCII portrait | 58 × 29 |
+| `--logo scene` | Original scene from the selected desktop preset | Varies |
+
+Pass the option to `style-ubuntu.sh` during setup. The script reapplies the desktop settings even with `--desktop-only`, so include any custom desktop options again when rerunning it.
+
 ## Ares applications
 
 Click **Ares** in the top left or press **Super + A** to open the two-pane browser. Categories and counts come from visible desktop entries on this machine. A terminal app can appear under both Terminal and its primary category. Programs without desktop entries stay in the shell.
