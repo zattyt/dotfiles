@@ -323,9 +323,14 @@ install_oscp_extras() {
   # Responder, krbrelayx, Donut, Sliver
   [[ -d "$OPT_DIR/Responder" ]] || git clone --depth 1 https://github.com/lgandx/Responder.git "$OPT_DIR/Responder"
   [[ -d "$OPT_DIR/krbrelayx" ]] || git clone --depth 1 https://github.com/dirkjanm/krbrelayx.git "$OPT_DIR/krbrelayx"
-  if [[ ! -d "$OPT_DIR/donut" ]]; then
-    git clone --depth 1 https://github.com/TheWover/donut.git "$OPT_DIR/donut"
-    make -C "$OPT_DIR/donut" && ln -sf "$OPT_DIR/donut/donut" "$LOCAL_BIN/donut"
+  # Upstream's native build links a bundled x86-64 library.
+  if [[ "$(dpkg --print-architecture)" == amd64 ]]; then
+    if [[ ! -d "$OPT_DIR/donut" ]]; then
+      git clone --depth 1 https://github.com/TheWover/donut.git "$OPT_DIR/donut"
+      make -C "$OPT_DIR/donut" && ln -sf "$OPT_DIR/donut/donut" "$LOCAL_BIN/donut"
+    fi
+  else
+    warn "Donut: upstream native build is amd64-only; skipping on this architecture."
   fi
   if ! command -v sliver-server &>/dev/null; then
     curl -fsSL https://sliver.sh/install | sudo bash
