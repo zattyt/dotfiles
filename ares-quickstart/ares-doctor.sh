@@ -322,6 +322,8 @@ if arch == "amd64":
     check((Path("/opt/tools") / "donut" / ".git").exists(), "Local repository donut")
 check(Path("/opt/tools/.burp-desktop-installed").is_file(), "Burp installer completion marker")
 file("/opt/tools/bloodhound-ce/docker-compose.yml", "BloodHound compose file")
+file(data / "applications/io.github.zattyt.Ares.BloodHound.desktop", "BloodHound CE desktop launcher")
+check(os.access(home / ".local/bin/ares-bloodhound", os.X_OK), "BloodHound CE launcher executable")
 policy_path = Path("/etc/firefox/policies/policies.json")
 file(policy_path, "Firefox policy file")
 policy = read_json(policy_path)
