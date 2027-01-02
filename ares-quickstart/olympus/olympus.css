@@ -1,0 +1,27 @@
+window.olympus, .olympus headerbar {
+    background: #101624; color: #f2f4f8; font-family: Inter, sans-serif;
+}
+.olympus headerbar { box-shadow: none; border-bottom: 1px solid #303b51; }
+.olympus .serif { font-family: "STIX Two Text", serif; font-weight: 600; font-size: 21px; }
+.olympus .headline { font-family: "STIX Two Text", serif; font-weight: 600; font-size: 34px; }
+.olympus .mono { font-family: "GoMono Nerd Font Mono", monospace; color: #b1cae6; }
+.olympus .muted { color: #afc1d9; font-size: 0.93em; }
+.olympus .side { background: #141d2d; padding: 12px; border-right: 1px solid #313d53; }
+.olympus button { border-radius: 10px; padding: 7px 11px; }
+.olympus .card { background: #192336; border: 1px solid #36435b; border-radius: 14px; padding: 15px; }
+.olympus button.card:hover { background: #25334b; border-color: @ares; }
+.olympus .tile-icon { color: @ares; background: alpha(@ares,0.10); padding: 9px; border-radius: 10px; }
+.olympus .accent { color: @ares; }
+.olympus .primary, .olympus button.active, .olympus switch:checked, .olympus highlight {
+    background: @ares; color: #111827;
+}
+.olympus button.primary:hover { background: shade(@ares, 1.1); }
+.olympus .key { font-size: 12px; background: #242f43; border-radius: 6px; padding: 4px 7px; }
+.olympus .bar { padding: 10px 16px; border-top: 1px solid #303b51; }
+.olympus .scene { border-radius: 15px; background: #192334; }
+.olympus .hero { background: linear-gradient(to right, #0b101e 0%, rgba(11,16,30,0.86) 25%, rgba(11,16,30,0) 86%); padding: 22px; }
+.olympus .thumb { padding: 4px; background: #121a29; border: 1px solid #34425b; }
+.olympus .thumb.chosen { border: 2px solid @ares; padding: 3px; }
+.olympus .chip { background: #101827; color: @ares; font-size: 11px; padding: 4px 9px; border-radius: 12px; border: 1px solid @ares; }
+.olympus .console { padding: 12px; border-radius: 10px; }
+.olympus .console label { font-family: "GoMono Nerd Font Mono", monospace; font-size: 11px; }

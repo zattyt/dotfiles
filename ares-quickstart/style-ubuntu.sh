@@ -27,6 +27,7 @@ for device in ('mouse','touchpad'):
 args = parser.parse_args()
 if args.shortcuts:
     print('''GNOME 50   |   Ares Desktop
+Super + Alt + A            Olympus settings
 Super + A                  Ares application browser (Super + Shift + A for GNOME grid)
 Tab / Shift + Tab          Next / previous category while browsing
 Up / Down, PgUp / PgDn     Select app or change page
@@ -96,7 +97,9 @@ def save(data):
 
 startup=Path(os.environ['ARES_STARTUP_DIR'])/'setup.sh'
 files_profile=startup.parent.parent/'files/workbench.py'
+olympus=startup.parent.parent/'olympus/model.py'
 if args.undo:
+    if olympus.is_file(): runpy.run_path(str(olympus))['remove_launchers']()
     if (state.parent/'files.json').exists():
         runpy.run_path(str(files_profile))['undo']()
     if not args.skip_startup and Path('/var/lib/ares-startup/active').is_file():
@@ -922,7 +925,7 @@ function calculate(s) {
 export default class Desktop extends Extension {
     enable() {
         this.p=JSON.parse(new TextDecoder().decode(this.dir.get_child('identity.json').load_contents(null)[1]));
-        this.bindings=[]; this.signals=[]; this.floating=new WeakSet(); this.auto=false;
+        this.bindings=[]; this.signals=[]; this.floating=new WeakSet(); this.auto=!!this.p.auto;
         this.keys=this.getSettings();
         this.previous=Main.panel.get_style();
         if(!this.p.hybrid) Main.panel.set_style('background-color: '+this.p.bg+'; border-radius: 10px; margin: 2px 6px; color: #f2f4f8;');
@@ -945,6 +948,7 @@ export default class Desktop extends Extension {
         if(this.hybrid) observe(St.ThemeContext.get_for_stage(global.stage),'notify::scale-factor',()=>this.hybrid.resize());
         this.paint();
         const actions={
+            olympus:()=>this.openApp('io.github.zattyt.Olympus.desktop'),
             'ares-browse':()=>this.browser.toggle(),launcher:()=>this.launcher(),tile:()=>this.toggleTile(),float:()=>this.floatWindow(),
             terminal:()=>this.onDesk(0,'com.mitchellh.ghostty.desktop'),
             notes:()=>this.onDesk(2,'md.obsidian.Obsidian.desktop','obsidian.desktop','obsidian_obsidian.desktop'),
@@ -1142,50 +1146,7 @@ themes={
  'kanagawa':('winter-bell','#1f1f28','#e6c384','#7fb4ca','teal','Yaru-viridian')
 }
 signature,base,accent,secondary,gtk_accent,yaru=themes[args.identity]
-art={
-'last-train':r"""
-$2          __==__
-$1       .-'------'-.
-      /  LAST TRAIN \
-     | .----. .----. |
-     | |   /| |   /| |
-     | '----' '----' |
-     |---------------|
-$2     |  (o)     (o)  |
-$1     '---._______ .--'
-        [___|___]
-$2       /  _____  \
-      /__/_____|__\
-     /             \
-""",
-'carbonfox':r"""
-$2                 .  .
-              . '
-$1            _|=|_
-          _/_____|_
-         | [] [] []|
-      ___|_________|__
-     / [] [] [] [] [] \
-$2  __/__________________\___
-$1  \   o   o   o   o   o  /
-   \____________________/
-$2  ~ ~  ~ ~  ~ ~  ~ ~  ~ ~
-    ~ ~   ~ ~   ~ ~   ~
-""",
-'kanagawa':r"""
-$2     .         |       *
-$1              /+\
-          _.-'___'-._
-          '--|: :|--'
-         _.-'-----'-._
-         '---|: :|---'
-$2   *      .-'-----'-.    .
-$1       --'___________'--
-          | [] | [] |
-       ___|____|____|___
-$2   ~ ~   ~ ~   ~ ~   ~ ~
-      ~ ~   ~ ~   ~ ~
-"""}
+art=branding['art']
 def fetch_style():
     # Keep generated files outside the Git checkout, including when the
     # workstation folder is a Stow link.
@@ -1217,6 +1178,9 @@ def visuals():
     installed=subprocess.run(['dpkg-query','-W','-f=${Status}','python3-nautilus'],
                              text=True,capture_output=True)
     if installed.stdout.strip()!='install ok installed': packages.append('python3-nautilus')
+    for dep in ('gir1.2-gtk-4.0','gir1.2-adw-1'):
+        if subprocess.run(['dpkg-query','-W','-f=${Status}',dep],text=True,capture_output=True).stdout.strip()!='install ok installed':
+            packages.append(dep)
     if not shutil.which('fastfetch'): packages.append('fastfetch')
     if not Path('/usr/share/icons/Papirus-Dark/index.theme').exists(): packages.append('papirus-icon-theme')
     if not shutil.which('glib-compile-schemas'): packages.append('libglib2.0-bin')
@@ -1232,7 +1196,7 @@ def install_desktop():
     version=subprocess.check_output(['gnome-shell','--version'],text=True)
     if not re.search(r'\b50\b',version):
         raise RuntimeError('The window manager extension targets GNOME Shell 50 on Ubuntu 26.04. Found '+version.strip())
-    keys={'ares-browse':'<Super>a','launcher':'<Super>slash','terminal':'<Super>Return','browser':'<Super>b','notes':'<Super>n',
+    keys={'olympus':'<Super><Alt>a','ares-browse':'<Super>a','launcher':'<Super>slash','terminal':'<Super>Return','browser':'<Super>b','notes':'<Super>n',
           'files':'<Super>e','tile':'<Super>t','float':'<Super><Shift>space','full':'<Super>f'}
     for key in 'hjkl':
         keys['focus-'+key]='<Super><Alt>'+key
@@ -1257,6 +1221,7 @@ def install_desktop():
     hybrid=args.identity=='last-train'
     shell_css=(shell_dir/'hybrid.css').read_text() if hybrid else ''
     write(root/'hybrid.js',(shell_dir/'hybrid.js').read_bytes())
+    write(root/'menu.css',MENU_CSS)
     write(root/'extension.js',EXT_CODE)
     write(root/'medallion.png',startup.with_name('medallion.png').read_bytes())
     write(root/'applications.js',MENU_JS)
@@ -1437,6 +1402,13 @@ if not args.skip_startup and not args.desktop_only:
         print('Startup assets missing. Run from the full ares-quickstart checkout.',file=sys.stderr)
         errors.append('startup files')
 stage()
+if args.preview:
+    print('Would install Olympus and register Super+Alt+A and a first-login welcome screen.')
+else:
+    def install_olympus():
+        module=runpy.run_path(str(olympus))
+        module['install'](args.identity,Path(rel).name,args.logo,args.gap)
+    attempt('Olympus',install_olympus)
 if args.preview:
     print('Preview only.',len(plan),'changes.')
     sys.exit(0)

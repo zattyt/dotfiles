@@ -2,6 +2,8 @@
 import os
 import sys
 
+PALETTE = '161616 353644 535365 777486 9e94a0 bcaeaf d9c6bf ebdbcf f9e9da fff4e1 802032 bd2335 f43037 ff644c'.split()
+
 # Each pair of rows becomes one terminal line. Palette 0 is transparent.
 portraits = {
     'compact': (
@@ -225,7 +227,7 @@ portraits = {
 
 }
 def portrait(name):
-    palette = '161616 353644 535365 777486 9e94a0 bcaeaf d9c6bf ebdbcf f9e9da fff4e1 802032 bd2335 f43037 ff644c'.split()
+    palette = PALETTE
     colors = [';'.join(map(str,bytes.fromhex(c))) for c in palette]
     rows = portraits[name]
     for top,bottom in zip(rows[::2],rows[1::2]):
@@ -254,3 +256,48 @@ def banner(profile):
 
 if __name__=='__main__':
     banner('Workstation')
+
+art={
+'last-train':r"""
+$2          __==__
+$1       .-'------'-.
+      /  LAST TRAIN \
+     | .----. .----. |
+     | |   /| |   /| |
+     | '----' '----' |
+     |---------------|
+$2     |  (o)     (o)  |
+$1     '---._______ .--'
+        [___|___]
+$2       /  _____  \
+      /__/_____|__\
+     /             \
+""",
+'carbonfox':r"""
+$2                 .  .
+              . '
+$1            _|=|_
+          _/_____|_
+         | [] [] []|
+      ___|_________|__
+     / [] [] [] [] [] \
+$2  __/__________________\___
+$1  \   o   o   o   o   o  /
+   \____________________/
+$2  ~ ~  ~ ~  ~ ~  ~ ~  ~ ~
+    ~ ~   ~ ~   ~ ~   ~
+""",
+'kanagawa':r"""
+$2     .         |       *
+$1              /+\
+          _.-'___'-._
+          '--|: :|--'
+         _.-'-----'-._
+         '---|: :|---'
+$2   *      .-'-----'-.    .
+$1       --'___________'--
+          | [] | [] |
+       ___|____|____|___
+$2   ~ ~   ~ ~   ~ ~   ~ ~
+      ~ ~   ~ ~   ~ ~
+"""}

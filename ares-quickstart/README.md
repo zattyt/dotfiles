@@ -41,6 +41,32 @@ The preview covers only the styling script. The workstation step has already ins
 
 The base step adds your account to the Docker group, which grants root-level access. The scripts download third-party releases and run upstream installers. Review them before running, especially on an existing machine. Replaced user configuration files may be moved under `~/.local/state/last-train/backups/`.
 
+## Olympus
+
+Olympus is the GTK4 and libadwaita control center for Ares. The styling script installs its dependencies, launcher and one-time welcome entry. Keep the checkout at its current location. The launcher uses the code in [olympus](olympus/) directly. Closing Olympus leaves no background process.
+
+On an existing Ares installation, update the checkout, then run the following from the repository root. Include any custom desktop options again. This command reapplies the desktop preset and registers Olympus. It skips provisioning the shell and vault and leaves boot and login artwork alone.
+
+```bash
+bash ares-quickstart/style-ubuntu.sh --desktop-only
+```
+
+Sign out and back in. Home opens once on the next login. After that, search for **Olympus** in Applications or press **Super + Alt + A**. Click the Olympus title to return Home, **Ctrl + K** to search and **Ctrl + Enter** to apply.
+
+- **Home** shows your selected scene, settings categories and a shortcut reference.
+- **Appearance, Desktop, Windows and Terminal** share a preview. Try wallpapers, accents, panel layouts, window gaps, borders, terminal colors, opacity and Fastfetch portraits. The preview uses sample resource values. Dark mode controls the system preference. Olympus keeps its dark theme. GNOME uses the closest supported system accent.
+- **Files** manages the Ares bookmark, menu and folder icon sets and switches between list and icon views.
+- **Startup** opens the existing setup or recovery helper in Ghostty for approval. Boot, login and avatar changes run together, separately from profile changes.
+- **Maintenance** imports and exports JSON profiles, refreshes wallpaper images from the local personal-design checkout, and lists backups. Profile imports and resets are staged for review. Use **Discard** to cancel pending edits.
+
+### Profiles and recovery
+
+Defaults live in [defaults.json](olympus/defaults.json). The active profile is `~/.config/ares/profile.json`. Applying changes backs up the previous profile to `~/.config/ares/backups/`. Select a prior profile in Maintenance and apply to restore it. Profiles store preference values, not wallpaper binaries, secrets, system boot files or a copy of your dotfiles. Startup uses its own recovery procedure below.
+
+Olympus manages the choices recorded in its profile. Editing settings outside the app can leave the recorded values out of sync. Re-running the styling script initializes a profile for the selected preset and keeps a backup of any different previous profile. The Last Train preset provides the local Ghostty wrapper needed for terminal overrides. Sign out and back in after Shell or Files changes and reopen Ghostty for its changes.
+
+Run the isolated profile tests with `/usr/bin/python3 -B ares-quickstart/olympus/test_model.py`. The tests use temporary files.
+
 ## Ares machine defaults
 
 - **Hostname** — Both `--base` and `--all` set the Ubuntu hostname to `ares` and update the local hostname entry in `/etc/hosts`. Append `--keep-hostname` to retain the current name, for example if both VMs share a network.
@@ -52,7 +78,7 @@ The base step adds your account to the Docker group, which grants root-level acc
 
 ## Boot, sign-in and lock screen
 
-The full styling command runs [startup/setup.sh](startup/setup.sh) automatically. Keep the `startup/`, `shell/` and `files/` directories beside the styling script. Use `--skip-startup` to leave Plymouth, GDM and the account picture alone. Switching styles with `--desktop-only` also skips these system changes.
+The full styling command runs [startup/setup.sh](startup/setup.sh) automatically. Keep the `startup/`, `shell/`, `files/` and `olympus/` directories beside the styling script. Use `--skip-startup` to leave Plymouth, GDM and the account picture alone. Switching styles with `--desktop-only` also skips these system changes.
 
 - **Boot** uses the Fractured Portrait. Sixteen bands align with Plymouth progress, the eye brightens at the end and the bar tracks progress. The theme supports boot messages, questions and masked password prompts. Ubuntu must have graphical splash enabled. Fast VMs may show only the last frames.
 - **Sign-in** uses the same portrait to the right of GDM’s centered controls, a coral focus outline and the Medallion account picture. Boot and sign-in themes apply system-wide. The avatar applies to the installing user. Automatic login bypasses the greeter.
@@ -156,4 +182,4 @@ Disable the custom GNOME extension from a terminal if it interferes with the des
 gnome-extensions disable last-train@zattyt.local
 ```
 
-Run `bash ares-quickstart/style-ubuntu.sh --undo` to restore saved GNOME preferences, the previous boot and login themes and the account picture. Add `--skip-startup` to restore only the GNOME preferences. This leaves the hostname, Docker policy, installed software, login shell, dotfile links, generated files and vault data in place. To return the entire VM to its first-boot state, restore your snapshot.
+Run `bash ares-quickstart/style-ubuntu.sh --undo` to remove the Olympus launcher and welcome entry and restore saved GNOME preferences, the previous boot and login themes and the account picture. Add `--skip-startup` to restore only the GNOME preferences. This leaves the hostname, Docker policy, installed software, login shell, dotfile links, generated files and vault data in place. To return the entire VM to its first-boot state, restore your snapshot.

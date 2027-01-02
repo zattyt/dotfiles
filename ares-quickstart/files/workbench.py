@@ -41,13 +41,14 @@ def folders():
     ]
 
 
-def apply():
+def apply(icons=True, links=True, menu=True):
     saved = json.loads(state.read_text()) if state.exists() else {'lines': [], 'icons': {}}
     payload = Path(__file__).with_name('ares.py').read_bytes()
     digest = hashlib.sha256(payload).hexdigest()
     if extension.exists() and hashlib.sha256(extension.read_bytes()).hexdigest() not in (saved.get('digest'), digest):
         raise RuntimeError('Existing unrelated Nautilus extension at ' + str(extension))
-    saved['digest'] = digest
+    saved["digest"] = digest
+    saved["menu"] = menu
     original = bookmarks.read_text() if bookmarks.exists() else ''
     locations = {row.partition(' ')[0].rstrip('/') for row in original.splitlines()}
     additions = []
@@ -59,11 +60,12 @@ def apply():
         if not folder.is_dir():
             continue
         uri = folder.as_uri()
-        if uri.rstrip('/') not in locations:
+        if links and uri.rstrip('/') not in locations:
             locations.add(uri.rstrip('/'))
             additions.append(uri)
             if uri not in saved['lines']:
                 saved['lines'].append(uri)
+        if not icons: continue
         file = Gio.File.new_for_path(str(folder))
         try:
             info = file.query_info('metadata::custom-icon,metadata::custom-icon-name', Gio.FileQueryInfoFlags.NONE, None)
@@ -78,7 +80,7 @@ def apply():
     if additions:
         prefix = original + ('\n' if original and not original.endswith('\n') else '')
         replace(bookmarks.resolve(), (prefix + '\n'.join(additions) + '\n').encode())
-    replace(extension, payload)
+    if menu: replace(extension, payload)
     print('Ares Files installed. Sign out and back in to load the menu.')
 
 
@@ -91,7 +93,7 @@ def undo():
         kept = [line for line in lines if line.rstrip('\r\n') not in saved['lines']]
         if kept != lines:
             replace(bookmarks.resolve(), ''.join(kept).encode())
-    if extension.is_file() and hashlib.sha256(extension.read_bytes()).hexdigest() == saved['digest']:
+    if saved.get("menu", True) and extension.is_file() and hashlib.sha256(extension.read_bytes()).hexdigest() == saved['digest']:
         extension.unlink()
     for path, icon in saved['icons'].items():
         if not Path(path).is_dir():

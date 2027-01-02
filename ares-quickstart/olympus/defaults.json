@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "wallpaper": "Last Train",
+  "dark": true,
+  "accent": "Coral",
+  "border": 1,
+  "panel": true,
+  "meters": true,
+  "timestamps": true,
+  "dock": "Left",
+  "autohide": true,
+  "icons": 36,
+  "gap": 10,
+  "tile": false,
+  "theme": "Carbonfox",
+  "opacity": 80,
+  "logo": "Fractured Portrait",
+  "list": true,
+  "folders": true,
+  "bookmarks": true,
+  "actions": true
+}

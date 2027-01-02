@@ -39,7 +39,7 @@ export class Hybrid {
         this.wasVisible = this.activities?.visible;
         this.activities?.hide();
         this.resize();
-        this.bin = Main.messageTray?._bannerBin;
+        this.bin = owner.p?.timestamps === false ? null : Main.messageTray?._bannerBin;
         if (this.bin) {
             this.added = this.bin.connect('child-added', (_, actor) => this.stamp(actor));
             this.removed = this.bin.connect('child-removed', (_, actor) => this.unstamp(actor));
@@ -51,7 +51,7 @@ export class Hybrid {
         const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
         const width = (Main.layoutManager.primaryMonitor?.width ?? 0) / scale;
         this.owner.toggle.visible = width >= 1120;
-        this.stats.visible = width >= 1060;
+        this.stats.visible = this.owner.p?.meters !== false && width >= 1060;
         this.owner.strip.visible = width >= 800;
         this.owner.paint();
         if (!this.stats.visible) this.stop();
