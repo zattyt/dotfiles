@@ -302,7 +302,11 @@ section("Lab package inventory (presence only)")
 packages("Lab APT packages", "openvpn socat netcat-traditional proxychains4 sshuttle nmap masscan wireshark tshark tcpdump smbclient ldap-utils snmp bind9-dnsutils nikto sqlmap hydra john hashcat gobuster")
 check(any(installed(p) for p in ("freerdp3-x11", "freerdp2-x11", "freerdp-x11")), "FreeRDP X11 package")
 packages("Wireless APT packages (availability varies)", "aircrack-ng hcxdumptool hcxtools macchanger reaver iw kismet", True)
-commands("Lab CLI inventory", "msfconsole searchsploit ffuf feroxbuster ligolo-proxy chisel certipy bloodhound-ce-python coercer bloodyAD|bloodyad nxc nxcspray evil-winrm wpscan bhce subfinder httpx katana nuclei hakoriginfinder cloudfox azurehound frida jadx jadx-gui donut")
+commands("Lab CLI inventory", "msfconsole searchsploit ffuf feroxbuster ligolo-proxy chisel certipy bloodhound-ce-python coercer bloodyAD|bloodyad nxc nxcspray evil-winrm wpscan bhce subfinder httpx katana nuclei hakoriginfinder cloudfox azurehound frida jadx jadx-gui")
+if arch == "amd64":
+    commands("Donut CLI", "donut")
+elif arch == "arm64":
+    report("SKIP", "Donut CLI", "upstream native build requires amd64")
 commands("Additional Python/reversing CLI", "checksec objection", True)
 pipx_roots = [Path(os.getenv("PIPX_HOME") or data / "pipx"), home / ".local/pipx"]
 for pkg in ("impacket", "certipy-ad", "bloodhound-ce", "coercer", "bloodyad", "man-spider",
@@ -312,8 +316,10 @@ for pkg in ("impacket", "certipy-ad", "bloodhound-ce", "coercer", "bloodyad", "m
                 (v / "pipx_metadata.json").is_file() for v in p.iterdir())
                 for p in [r / "venvs" for r in pipx_roots])
     check(found, "pipx " + pkg, optional=pkg in ("pwntools", "frida-tools", "objection"))
-for name in ("exploitdb", "Responder", "krbrelayx", "donut", "SSRFmap", "phpggc", "H2SpaceX", "gato-x", "pwndbg"):
+for name in ("exploitdb", "Responder", "krbrelayx", "SSRFmap", "phpggc", "H2SpaceX", "gato-x", "pwndbg"):
     check((Path("/opt/tools") / name / ".git").exists(), "Local repository " + name)
+if arch == "amd64":
+    check((Path("/opt/tools") / "donut" / ".git").exists(), "Local repository donut")
 check(Path("/opt/tools/.burp-desktop-installed").is_file(), "Burp installer completion marker")
 file("/opt/tools/bloodhound-ce/docker-compose.yml", "BloodHound compose file")
 policy_path = Path("/etc/firefox/policies/policies.json")
