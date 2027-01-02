@@ -71,8 +71,22 @@ gh_latest_tag() {
 install_base() {
   log "Installing additional base packages..."
   apt_update_once
+
+  # Ubuntu 26.04 uses freerdp-x11; older Ubuntu releases use versioned names.
+  local rdp_package="" candidate
+  for candidate in freerdp-x11 freerdp3-x11 freerdp2-x11; do
+    if LC_ALL=C apt-cache policy "$candidate" | grep -E 'Candidate: [0-9]' >/dev/null; then
+      rdp_package="$candidate"
+      break
+    fi
+  done
+  if [[ -z "$rdp_package" ]]; then
+    warn "No FreeRDP X11 package is available. Check that the Ubuntu universe repository is enabled."
+    return 1
+  fi
+  log "Using FreeRDP package: $rdp_package"
   sudo apt-get install -y \
-    openvpn freerdp2-x11 socat netcat-traditional proxychains4 sshuttle
+    openvpn "$rdp_package" socat netcat-traditional proxychains4 sshuttle
 }
 
 # --- 2. Firefox: Xen Homepage + Kali Bookmarks --------------------------------
