@@ -302,10 +302,10 @@ section("Lab package inventory (presence only)")
 packages("Lab APT packages", "openvpn socat netcat-traditional proxychains4 sshuttle nmap masscan wireshark tshark tcpdump smbclient ldap-utils snmp bind9-dnsutils nikto sqlmap hydra john hashcat gobuster")
 check(any(installed(p) for p in ("freerdp3-x11", "freerdp2-x11", "freerdp-x11")), "FreeRDP X11 package")
 packages("Wireless APT packages (availability varies)", "aircrack-ng hcxdumptool hcxtools macchanger reaver iw kismet", True)
-commands("Lab CLI inventory", "msfconsole searchsploit ffuf feroxbuster ligolo-proxy chisel certipy bloodhound-python coercer bloodyAD|bloodyad nxc nxcspray evil-winrm wpscan bhce subfinder httpx katana nuclei hakoriginfinder cloudfox azurehound frida jadx jadx-gui donut")
+commands("Lab CLI inventory", "msfconsole searchsploit ffuf feroxbuster ligolo-proxy chisel certipy bloodhound-ce-python coercer bloodyAD|bloodyad nxc nxcspray evil-winrm wpscan bhce subfinder httpx katana nuclei hakoriginfinder cloudfox azurehound frida jadx jadx-gui donut")
 commands("Additional Python/reversing CLI", "checksec objection", True)
 pipx_roots = [Path(os.getenv("PIPX_HOME") or data / "pipx"), home / ".local/pipx"]
-for pkg in ("impacket", "certipy-ad", "bloodhound", "coercer", "bloodyad", "man-spider",
+for pkg in ("impacket", "certipy-ad", "bloodhound-ce", "coercer", "bloodyad", "man-spider",
             "netexec", "enum4linux-ng", "badsecrets", "schemathesis", "clairvoyance",
             "pacu", "pwntools", "frida-tools", "objection"):
     found = any(p.is_dir() and any(v.name.lower() == pkg and
