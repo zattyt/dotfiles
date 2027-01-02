@@ -267,8 +267,8 @@ install_oscp_osep() {
   fi
 
   # Active Directory & Red Team (pipx).
-  # The bloodhound distribution provides the bloodhound-python executable.
-  for pkg in impacket certipy-ad bloodhound coercer bloodyAD; do
+  # The bloodhound-ce distribution provides the bloodhound-ce-python executable.
+  for pkg in impacket certipy-ad bloodhound-ce coercer bloodyAD; do
     pipx install "$pkg" || pipx upgrade "$pkg"
   done
   # MANSPIDER's upstream documents installation from Git; its distribution is man-spider.
