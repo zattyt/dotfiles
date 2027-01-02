@@ -211,7 +211,7 @@ bash ares-quickstart/style-ubuntu.sh --desktop-only --identity last-train
 bash ares-quickstart/style-ubuntu.sh --shortcuts
 ```
 
-Sign out and back in to reload the extension. Use Super + / for the launcher and Super + T to toggle tiling.
+Sign out and back in to reload the extension. Use Super + / for the launcher and Super + T to toggle tiling. Close the focused window with **Alt + Shift + Q** or **Alt + F4**; Super + Q is avoided because macOS can intercept Command + Q and quit the entire VM application.
 
 ### Last Train panel
 

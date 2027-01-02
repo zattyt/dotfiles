@@ -39,6 +39,7 @@ Super + E                  Files
 Super + T                  Automatic tiling on/off (starts off)
 Super + Shift + Space      Float and center window / return to tiling
 Super + F                  Fullscreen
+Alt + Shift + Q / Alt + F4 Close active guest window (no Mac Command + Q)
 Super + Alt + H/J/K/L      Focus left / down / up / right
 Add Shift                  Swap with neighbor or snap to that edge
 Super + Alt + 1..5         Terminal / Browser / Notes / Workspace / Scratch
@@ -1383,6 +1384,15 @@ group('org.gnome.shell.extensions.ding',{'show-home':False,'show-trash':False,
 group('org.gnome.mutter',{'center-new-windows':True,'dynamic-workspaces':False,'edge-tiling':True})
 group('org.gnome.desktop.wm.preferences',{'num-workspaces':5,'workspace-names':['Terminal','Browser','Notes','Workspace','Scratch'],'button-layout':'appmenu:minimize,maximize,close'})
 
+# Native GNOME close binding works for both tiled and floating windows.
+# Avoid Super+Q because macOS intercepts Command+Q in UTM.
+wm_keys='org.gnome.desktop.wm.keybindings'
+wm=settings(wm_keys)
+if wm and wm.props.settings_schema.has_key('close'):
+    old=wm.get_strv('close')
+    close_keys=[key for key in old if key.lower()!='<super>q']
+    close_keys=list(dict.fromkeys([*close_keys,'<Alt>F4','<Alt><Shift>q']))
+    group(wm_keys,{'close':close_keys})
 group('org.gnome.desktop.screensaver',{'picture-uri':path.as_uri()} if path else {})
 if path:
     uri=path.as_uri()

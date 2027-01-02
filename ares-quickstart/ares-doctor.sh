@@ -248,6 +248,8 @@ if session:
     code, info = cmd("gnome-extensions", "info", extension)
     check(code == 0 and bool(re.search(r"State:\s+(ACTIVE|ENABLED)", info, re.I)), "Ares extension loaded",
           "inspect Extensions if not active", True)
+    close_keys = gs("org.gnome.desktop.wm.keybindings", "close") or ""
+    check("<Alt><Shift>q" in close_keys or "<Shift><Alt>q" in close_keys, "Guest-safe close shortcut", close_keys, True)
     dock_schema = "org.gnome.shell.extensions.dash-to-dock"
     setting(dock_schema, "autohide", "true", "Dock autohide")
     setting(dock_schema, "require-pressure-to-show", "false", "Dock hover without pressure")
