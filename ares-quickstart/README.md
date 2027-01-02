@@ -6,7 +6,20 @@ Target Ubuntu Desktop 26.04 LTS with GNOME Shell 50 on ARM64 or x86-64. Use the 
 
 ## First boot for the Ares desktop
 
-Run the following steps in order from a GNOME terminal as your regular user. Let each script request sudo when needed. Stop if a step fails.
+Run setup from a GNOME terminal as your regular user. Let each script request sudo when needed.
+
+### One-command setup
+
+After cloning the repository into a permanent location, run:
+
+```bash
+cd ~/dotfiles
+bash ares-quickstart/setup.sh
+```
+
+The setup script initializes the private personal-design submodule if needed, sets the checkout paths, and runs the workstation installer, remaining lab packages and desktop styling in order. It stops on the first failed installer. Pass `--with-preview` to display the desktop settings immediately before applying them. Reboot manually when setup completes.
+
+If you need more control, use the individual steps below instead of running `setup.sh`.
 
 ### 1. Prepare the checkout
 
@@ -66,6 +79,7 @@ Reboot the guest and sign in. Olympus should open once. Launch Neovim from Ghost
 
 | Script | Scope |
 | --- | --- |
+| [setup.sh](setup.sh) | First-boot entry point; runs the three installers in order and stops on failure. |
 | [install-ubuntu-workstation.sh](install-ubuntu-workstation.sh) | `--base` installs compilers, runtimes and Docker. `--dotfiles` installs command-line dependencies and fonts. `--all` runs both in order. |
 | [install_packages.sh](install_packages.sh) | Installs additional lab packages and Firefox customization. Requires the workstation setup first. Does not change Docker's startup policy. |
 | [style-ubuntu.sh](style-ubuntu.sh) | Installs desktop dependencies, links personal configs, sets Ghostty as the terminal and Zsh as the login shell, installs pinned shell plugins, and configures the local Obsidian vault. Applies dark mode, Fastfetch artwork, wallpaper, a GNOME launcher and window tiling. |
