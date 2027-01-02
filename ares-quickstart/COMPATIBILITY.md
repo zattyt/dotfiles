@@ -21,12 +21,20 @@ Official index locations: [amd64](https://archive.ubuntu.com/ubuntu/dists/resolu
 ## Download and architecture corrections
 
 - LazyGit and Go Mono Nerd Font resolve current release assets; font cache refresh is scoped to the installed directory.
-- Burp Community selects the verified architecture-specific installer. The legacy Community endpoint returned architecture-matched 2026.3.3 installers during this audit. PortSwigger now publishes a unified installer; its newer unattended edition-selection behavior has not been tested.
+- Burp now selects the current unified Desktop installer by host architecture. Both endpoints returned version 2026.12.4 during the audit. The installation uses console mode so the user can choose Community Edition when prompted; console behavior is not yet tested on the VM. An older Community install does not suppress this upgrade. A completion marker avoids re-running the installer on every setup retry.
 - Host-native release assets and updated archive names were corrected where the lab script used obsolete filenames or AMD64-only host downloads. Existing AMD64 transfer artifacts remain target-specific.
-- Two lab Python package names returned HTTP 404 on PyPI; their source repositories were verified and used instead.
+- Two lab Python package names returned HTTP 404 on PyPI; their source repositories were verified and used instead. The old MANSPIDER PyPI name has no distribution files. Its current upstream documents a Git-based installation and uses the distribution name `man-spider`.
 - The upstream Kali Firefox policy URL returned 404; the script already provides its built-in bookmarks fallback.
 
 Checked GitHub release metadata for the existing direct release assets and availability of the existing GitHub clone repositories. The workstation release assets for Neovim, yq, LazyGit, Delta and k9s are published for both architectures. Go Mono and Bibata are architecture-independent assets. Direct Google Fonts and workstation installer URLs responded successfully. The existing Go module paths resolved on the Go module proxy.
+
+## Optional wireless packages
+
+- [Kismet's official package repository](https://kismetwireless.net/packages/) publishes Ubuntu 26.04 packages for AMD64 and ARM64. It can be added separately after reviewing the vendor signing key and capture-privilege prompt.
+- Kali maintains packages for [hostapd-wpe](https://www.kali.org/tools/hostapd-wpe/) and [asleap](https://www.kali.org/tools/asleap/). Use a separately tested native package build for Ubuntu or an isolated Kali environment; do not mix the Kali APT repository with Ubuntu.
+- `wireless-tools` is obsolete on modern Ubuntu. The existing `iw` package is the supported replacement for modern wireless configuration.
+
+No additional third-party APT sources or legacy source builds are automatically installed by this audit.
 
 ## Still requires a live VM test
 

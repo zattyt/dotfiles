@@ -172,14 +172,25 @@ install_oscp_osep() {
       -o /tmp/msfinstall && chmod 755 /tmp/msfinstall && sudo /tmp/msfinstall && rm -f /tmp/msfinstall
   fi
 
-  # Burp Suite Community (unattended install)
-  if [[ ! -d "/usr/local/BurpSuiteCommunity" ]]; then
-    log "Downloading and installing Burp Suite Community ($deb_arch)..."
-    curl -fsSL "https://portswigger.net/burp/releases/download?product=community&type=$burp_type" \
-      -o /tmp/burpsuite_community.sh
-    chmod +x /tmp/burpsuite_community.sh
-    sudo /tmp/burpsuite_community.sh -q
-    rm -f /tmp/burpsuite_community.sh
+  # The unified installer replaced the legacy Community and Professional installers.
+  # Do not skip an upgrade merely because a legacy Community directory exists.
+  if [[ ! -f "$OPT_DIR/.burp-desktop-installed" ]]; then
+    local burp_installer burp_status=0
+    log "Downloading the latest Burp Suite Desktop ($deb_arch)..."
+    burp_installer="$(mktemp --suffix=.sh)"
+    curl -fsSL "https://portswigger.net/burp/releases/download?product=desktop&type=$burp_type" \
+      -o "$burp_installer" || burp_status=$?
+    if (( burp_status == 0 )); then
+      chmod +x "$burp_installer"
+      log "Select Community Edition in the Burp installer. Existing settings can be migrated."
+      sudo "$burp_installer" -c || burp_status=$?
+    fi
+    rm -f "$burp_installer"
+    if (( burp_status != 0 )); then
+      warn "Burp Suite Desktop installation did not complete."
+      return "$burp_status"
+    fi
+    touch "$OPT_DIR/.burp-desktop-installed"
   fi
 
   # ExploitDB / searchsploit
@@ -225,9 +236,11 @@ install_oscp_osep() {
   fi
 
   # Active Directory & Red Team (pipx)
-  for pkg in impacket certipy-ad bloodhound coercer manspider; do
+  for pkg in impacket certipy-ad bloodhound coercer; do
     pipx install "$pkg" || pipx upgrade "$pkg"
   done
+  # MANSPIDER's upstream documents installation from Git; its distribution is man-spider.
+  pipx install git+https://github.com/blacklanternsecurity/MANSPIDER || pipx upgrade man-spider
   # These projects are not distributed under their names on PyPI.
   pipx install git+https://github.com/Pennyw0rth/NetExec || pipx upgrade netexec
   pipx install git+https://github.com/cddmp/enum4linux-ng || pipx upgrade enum4linux-ng
