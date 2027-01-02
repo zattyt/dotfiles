@@ -4,27 +4,29 @@ These are **first-boot scripts for a fresh Ubuntu Desktop installation**. They s
 
 Target Ubuntu Desktop 26.04 LTS with GNOME Shell 50 on ARM64 or x86-64. Use the normal desktop account with sudo access and an internet connection. Close Obsidian before starting. If this is a VM, take a clean snapshot first.
 
-## First boot for the Ares desktop
+## Quick install
 
-Run setup from a GNOME terminal as your regular user. Let each script request sudo when needed.
-
-### One-command bootstrap
-
-On a fresh Ubuntu Desktop VM, run the bootstrap from a GNOME terminal. Once Ares is merged into `main`, use:
+On a fresh Ubuntu Desktop VM, open a GNOME terminal and run as your regular user (without sudo):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/zattyt/dotfiles/main/ares-quickstart/bootstrap.sh | bash
 ```
 
-To test the pull request branch before merging, use:
+The bootstrap installs missing Git/GitHub CLI prerequisites, clones the selected branch into `~/dotfiles`, and signs in to GitHub if authentication is needed for the private personal-design submodule. Use a GitHub account with access to that repository. It then runs `setup.sh` in the permanent checkout. Existing matching checkouts are reused without pulling or switching branches; unrelated directories are rejected. Reboot manually when setup completes.
+
+If curl is missing, install it first with `sudo apt-get update && sudo apt-get install -y curl`. Only run the bootstrap from a branch you trust. To review the script before running it:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/zattyt/dotfiles/ares-quickstart/ares-quickstart/bootstrap.sh | bash -s -- --ref ares-quickstart
+curl -fsSL https://raw.githubusercontent.com/zattyt/dotfiles/main/ares-quickstart/bootstrap.sh -o bootstrap.sh
+less bootstrap.sh
+bash bootstrap.sh
 ```
 
-The bootstrap installs missing Git/GitHub CLI prerequisites, clones the selected branch into `~/dotfiles`, and signs in to GitHub if authentication is needed for the private personal-design submodule. Use a GitHub account with access to that repository. It then runs `setup.sh` in the permanent checkout. Existing matching checkouts are reused without pulling or switching branches; unrelated directories are rejected. Pass `--dir PATH` to choose another checkout location, or `--with-preview` to display desktop settings before applying them.
+To pass options to the one-command installer, use `| bash -s --` followed by the options. Use `--dir PATH` for a different permanent checkout, `--ref BRANCH` to select a different branch, or `--with-preview` to display desktop settings before applying them.
 
-If curl is missing, install it first with `sudo apt-get update && sudo apt-get install -y curl`. Only run the bootstrap from a branch you trust. To review it first, download the same URL with `curl -fsSL URL -o bootstrap.sh`, inspect the file, then run `bash bootstrap.sh` with the same optional arguments (including `--ref ares-quickstart` when testing the PR).
+## Manual setup
+
+Use these alternatives if you already have a checkout or want to run the installers individually.
 
 ### Setup from an existing checkout
 
