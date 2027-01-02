@@ -144,7 +144,7 @@ service("containerd.service", "is-enabled", {"disabled", "static"}, True)
 try:
     docker_gid = grp.getgrnam("docker").gr_gid
     check(docker_gid in os.getgroups() or docker_gid == os.getgid(), "Docker group in current session",
-          "log out/in if membership is pending")
+          "membership checked against current process groups")
 except KeyError:
     report("FAIL", "Docker group", "not found")
 report("SKIP", "Docker workloads", "not queried: contacting Docker can start the socket-activated daemon")
@@ -156,6 +156,11 @@ if vm in guest:
     packages(vm + " guest integration", guest[vm], True)
 else:
     report("SKIP", "Guest integration", vm or "unknown; Parallels Tools are host-managed")
+
+tree_sitter = shutil.which("tree-sitter", path=search_path)
+code, ts_version = cmd(tree_sitter, "--version") if tree_sitter else (1, "")
+ts_match = re.search(r"tree-sitter (\d+)\.(\d+)\.(\d+)", ts_version)
+check(code == 0 and ts_match and tuple(map(int, ts_match.groups())) >= (0, 26, 1), "Tree-sitter CLI 0.26.1+", ts_version or "not installed")
 
 section("Configuration and shell")
 linux = repo / "cachy/workstation"
@@ -227,7 +232,7 @@ section("GNOME, appearance and startup")
 _, version = cmd("gnome-shell", "--version")
 check(bool(re.search(r"\b50\b", version)), "GNOME Shell 50", version or "not found")
 session = "gnome" in os.getenv("XDG_CURRENT_DESKTOP", "").lower() and bool(os.getenv("DBUS_SESSION_BUS_ADDRESS"))
-check(session, "GNOME desktop session", "run in a signed-in desktop terminal", True)
+check(session, "GNOME desktop session", "signed in" if session else "run in a signed-in desktop terminal", True)
 extension = "last-train@zattyt.local"
 ext = data / "gnome-shell/extensions" / extension
 for f in ("metadata.json", "extension.js", "stylesheet.css", "schemas/gschemas.compiled"):
@@ -243,6 +248,9 @@ if session:
     code, info = cmd("gnome-extensions", "info", extension)
     check(code == 0 and bool(re.search(r"State:\s+(ACTIVE|ENABLED)", info, re.I)), "Ares extension loaded",
           "inspect Extensions if not active", True)
+    dock_schema = "org.gnome.shell.extensions.dash-to-dock"
+    setting(dock_schema, "autohide", "true", "Dock autohide")
+    setting(dock_schema, "require-pressure-to-show", "false", "Dock hover without pressure")
     favorites = gs("org.gnome.shell", "favorite-apps") or ""
     check(all(any(t in favorites.lower() for t in group) for group in
               (("ghostty",), ("firefox",), ("obsidian",), ("nautilus",), ("settings", "control-center"))),
@@ -303,7 +311,18 @@ for name in ("exploitdb", "Responder", "krbrelayx", "donut", "SSRFmap", "phpggc"
     check((Path("/opt/tools") / name / ".git").exists(), "Local repository " + name)
 check(Path("/opt/tools/.burp-desktop-installed").is_file(), "Burp installer completion marker")
 file("/opt/tools/bloodhound-ce/docker-compose.yml", "BloodHound compose file")
-file("/etc/firefox/policies/policies.json", "Firefox policy file")
+policy_path = Path("/etc/firefox/policies/policies.json")
+file(policy_path, "Firefox policy file")
+policy = read_json(policy_path)
+try:
+    homepage = urlparse(policy["policies"]["Homepage"]["URL"])
+    local_page = Path(unquote(homepage.path))
+    relative = local_page.relative_to(home)
+    page_ok = homepage.scheme == "file" and local_page.is_file() and not any(
+        part.startswith(".") for part in relative.parts)
+except (KeyError, TypeError, ValueError):
+    page_ok = False
+check(page_ok, "Firefox homepage file (Snap-visible)", "expected a non-hidden local file inside the home directory")
 check(Path("/usr/share/wordlists/rockyou.txt").is_file() and Path("/usr/share/wordlists/rockyou.txt.gz").is_file(), "RockYou wordlist files")
 check(any(p.is_dir() for p in (Path("/usr/share/wordlists/seclists"), Path("/usr/share/wordlists/SecLists"), Path("/usr/share/seclists"))), "SecLists directory")
 for name in ("dirb", "dirbuster", "dnsmap.txt", "fasttrack.txt", "fern-wifi"):

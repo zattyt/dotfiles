@@ -1376,7 +1376,7 @@ for device in ('mouse','touchpad'):
     if direction!='keep':
         group('org.gnome.desktop.peripherals.'+device,{'natural-scroll':direction=='natural'})
 group(dock,{'dock-position':'LEFT','extend-height':False,'dock-fixed':False,
-            'autohide':True,'intellihide':False,'dash-max-icon-size':36,
+            'autohide':True,'intellihide':False,'require-pressure-to-show':False,'manualhide':False,'dash-max-icon-size':36,
             'show-trash':False,'show-mounts':False,'background-color':base,'custom-background-color':True,'transparency-mode':'FIXED','background-opacity':0.91,'show-apps-at-top':True})
 group('org.gnome.shell.extensions.ding',{'show-home':False,'show-trash':False,
                                         'show-volumes':False,'show-network-volumes':False})

@@ -12,7 +12,7 @@ OPT_DIR="/opt/tools"
 TRANSFER_DIR="/opt/transfer"
 WORDLIST_DIR="/usr/share/wordlists"
 LOCAL_BIN="$HOME/.local/bin"
-XEN_HOMEPAGE_DIR="$HOME/.local/share/xen-homepage"
+XEN_HOMEPAGE_DIR="$HOME/Documents/Ares/Firefox"
 
 DO_BASE=false
 DO_BROWSER=false
@@ -93,20 +93,33 @@ install_base() {
 install_browser_config() {
   log "Configuring Firefox with Xen (hacking-lab) homepage and Kali bookmarks..."
 
-  # 1) Sparse-clone Xen's theme directory into $HOME so Snap Firefox can read file://
-  rm -rf "$XEN_HOMEPAGE_DIR"
-  git clone --depth 1 --filter=blob:none --sparse \
-    https://github.com/haccer/hacking-lab.git "$XEN_HOMEPAGE_DIR"
-  (cd "$XEN_HOMEPAGE_DIR" && git sparse-checkout set theme)
-
-  HOMEPAGE_FILE="$(find "$XEN_HOMEPAGE_DIR/theme" -maxdepth 3 -type f -name '*.html' | head -n 1 || true)"
-  if [[ -z "$HOMEPAGE_FILE" ]]; then
-    warn "Could not locate HTML file in haccer/hacking-lab/theme; falling back to about:blank."
-    HOMEPAGE_URL="about:blank"
-  else
-    HOMEPAGE_URL="file://${HOMEPAGE_FILE}"
-    log "Found Xen homepage: $HOMEPAGE_URL"
+  # 1) Install the exact upstream page in a non-hidden home directory.
+  # Strictly confined Firefox Snap cannot normally read ~/.local/share.
+  local HOMEPAGE_FILE HOMEPAGE_URL page_tmp
+  mkdir -p "$XEN_HOMEPAGE_DIR"
+  HOMEPAGE_FILE="$XEN_HOMEPAGE_DIR/home.html"
+  page_tmp="$(mktemp "$XEN_HOMEPAGE_DIR/.home.XXXXXXXX")"
+  if ! curl -fsSL --retry 2 https://raw.githubusercontent.com/haccer/hacking-lab/main/theme/home.html -o "$page_tmp"; then
+    rm -f "$page_tmp"
+    warn "Could not download Xen homepage; keeping existing Firefox policy."
+    return 1
   fi
+  if ! HOMEPAGE_URL="$(python3 - "$page_tmp" "$HOMEPAGE_FILE" <<'PY'
+from pathlib import Path
+import sys
+source, target = map(Path, sys.argv[1:])
+html = source.read_text()
+if "<html" not in html.lower():
+    sys.exit("Unexpected homepage response")
+source.write_text(html.replace("__HOME__", str(Path.home())))
+source.replace(target)
+print(target.as_uri())
+PY
+  )"; then
+    rm -f "$page_tmp"
+    return 1
+  fi
+  log "Installed Xen homepage: $HOMEPAGE_URL"
 
   # 2) Fetch Kali's official Firefox policies.json bookmarks (with fallback)
   KALI_POLICIES_TMP="/tmp/kali-policies.json"
