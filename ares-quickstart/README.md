@@ -90,6 +90,15 @@ bash ares-quickstart/install_packages.sh --resume-from oscp-ruby
 
 This skips the earlier stages and continues through the remaining ones. A future failure records the current stage; retry it with `--resume`. The failed stage itself may repeat work. Independent profiles such as `--desktop-apps` or `--browser` do not change a saved full-run checkpoint.
 
+For existing installations that already have the legacy BloodHound.py collector, migrate without resetting the checkpoint:
+
+```bash
+pipx install bloodhound-ce
+pipx uninstall bloodhound
+```
+
+Fresh installations use `bloodhound-ce-python`, the collector for BloodHound CE.
+
 Install only the new desktop packages with `bash ares-quickstart/install_packages.sh --desktop-apps`. This includes Tree-sitter CLI 0.26.1+ and native 1Password.
 
 ### 4. Preview the desktop settings
