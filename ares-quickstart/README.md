@@ -95,6 +95,14 @@ The styling script sets up Files, Olympus and the startup artwork automatically.
 
 Reboot the guest and sign in. Olympus should open once. Launch Neovim from Ghostty while online to initialize plugins, then confirm Obsidian opens `~/Documents/localVault`.
 
+Run the read-only post-install audit from the repository root, as your normal desktop user:
+
+```bash
+bash ares-quickstart/ares-doctor.sh
+```
+
+The doctor checks the workstation packages and PATH, dotfile links and shell plugin revisions, login shell and Docker socket policy, Obsidian vault registration, GNOME assets and preferences, startup theme, Olympus, and lab package/file presence. It supports both ARM64 and AMD64. It does not install, repair, download, start applications, contact Docker, or require sudo. A missing required check produces `FAIL` and exit status 1; `WARN` indicates a default preference, optional dependency, or session discrepancy; `SKIP` indicates a manual or non-applicable check. Exit status 0 means no required checks failed, not that all apps have been functionally tested. Run from a GNOME terminal after reboot for the live desktop checks. Check boot/login rendering, window management, and first-time Neovim plugin initialization manually.
+
 ## What changes
 
 | Script | Scope |
@@ -103,6 +111,7 @@ Reboot the guest and sign in. Olympus should open once. Launch Neovim from Ghost
 | [setup.sh](setup.sh) | First-boot entry point; runs the three installers in order and stops on failure. |
 | [install-ubuntu-workstation.sh](install-ubuntu-workstation.sh) | `--base` installs compilers, runtimes and Docker. `--dotfiles` installs command-line dependencies and fonts. `--all` runs both in order. |
 | [install_packages.sh](install_packages.sh) | Installs additional lab packages and Firefox customization. Requires the workstation setup first. Does not change Docker's startup policy. |
+| [ares-doctor.sh](ares-doctor.sh) | Read-only post-install verification and diagnostic summary. Does not install or change settings. |
 | [style-ubuntu.sh](style-ubuntu.sh) | Installs desktop dependencies, links personal configs, sets Ghostty as the terminal and Zsh as the login shell, installs pinned shell plugins, and configures the local Obsidian vault. Applies dark mode, Fastfetch artwork, wallpaper, a GNOME launcher and window tiling. |
 
 The base step adds your account to the Docker group, which grants root-level access. The scripts download third-party releases and run upstream installers. Review them before running, especially on an existing machine. Replaced user configuration files may be moved under `~/.local/state/last-train/backups/`.
