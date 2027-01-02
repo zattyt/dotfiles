@@ -15,7 +15,7 @@ parser.add_argument('--wallpaper', type=Path, help='Use a local PNG or JPEG. Kee
 parser.add_argument('--scene',choices=['last-train','winter-bell','ferry-lights','winter-bell-wide','ferry-lights-wide'],help='Repository artwork (default: last-train)')
 parser.add_argument('--refresh',action='store_true',help='Refresh all five GNOME wallpapers from the checkout or GitHub')
 parser.add_argument('--identity',choices=['last-train','carbonfox','kanagawa'],default='last-train',help='Desktop preset')
-parser.add_argument('--logo',choices=['marble','compact','etch','scene'],default='marble',
+parser.add_argument('--logo',choices=['fracture','marble','compact','etch','scene'],default='fracture',
                     help='Fastfetch portrait or the desktop preset artwork')
 parser.add_argument('--gap',type=int,default=10,help='Space in logical pixels around tiles, 0 to 48')
 parser.add_argument('--skip-startup',action='store_true',help='Leave boot, login and account picture alone')
@@ -228,195 +228,21 @@ def validate_picture(b):
     loader.close()
     if not loader.get_pixbuf(): raise ValueError('Cannot decode wallpaper')
 
-# Each pair of rows becomes one terminal line. Palette 0 is transparent.
-portraits = {
-    'compact': (
-        '00000000000000000000000000000000',
-        '00000000000000333200000000000000',
-        '00000000000017966710444200000000',
-        '00000000284079303336988820000000',
-        '00000002830396279999753450000000',
-        '00000008803995896112420557600000',
-        '000001179667789548998259720ddb00',
-        '0000182276544265998898455ccc0000',
-        '00005920279996199644695110000000',
-        '00003995698679396132287555200000',
-        '000012318822355735986865dcbddd00',
-        '000299754169725339246223cccc0000',
-        '00089888999351253942124420000000',
-        '00498534686125996366379210bb0000',
-        '00596211111489999840580bcddcb000',
-        '004960452558999986208975bba00000',
-        '00079534598999741004630000000000',
-        '0000326359755410dc01681210000000',
-        '0000397122174000cb26dd2510000000',
-        '0000770152197565557dd76300000000',
-        '00003721152979999dddd84100000000',
-        '00000273043989997dd9963000000000',
-        '0000000002398879dd99650000000000',
-        '0000000000342279d897530000000000',
-        '00000000003438899997510000000000',
-        '00000000002413437996400000000000',
-        '00000000000445589974000000000000',
-        '00000000000345689740000000000000',
-        '00000000000089997400000000000000',
-        '00000000000035443000000000000000',
-        '00000000000000000000000000000000',
-        '00000000000000000000000000000000',
-    ),
-    'marble': (
-        '0000000000000000000000000000000000000000000000',
-        '0000000000000000012212432331000000000000000000',
-        '00000000000000004315544443221100bb000000000000',
-        '0000000000000033646643343211122100000000000000',
-        '00000000001005556662011201423332c1000000000000',
-        '00000000230025526740156666555c2000000000000000',
-        '00000000621456425642666445543b1b00011bb0000000',
-        '0000000255677765333566663002343cbb1bbc00000000',
-        '00000004134223543255212562113c5d4222bbbb010000',
-        '000000014577633227520004520111000000000000000b',
-        '00000025565554216510221431123111001bb000000000',
-        '0000006342112321631423441024565c332ccbbb0000b0',
-        '0000214221116765431212222235565c110000000000b0',
-        '000051124667765423222354345431122232bbba000000',
-        '0000454465553211111255211110012234cccdcbb00000',
-        '0000133521342110144465bb3100000000000000000000',
-        '0000046444520001466c55cc340000b00b000000000000',
-        '0000363011100023666c5cc43201123211000000000000',
-        '0000451011000145556ccc455201221101112cccbb0000',
-        '000054212000124557ddc67640110001001232cbb00000',
-        '000023331000144666dc67520000bb12010100000a0000',
-        '000001021100256655c6510b00011131145cc000000000',
-        '0000001431004465433100cdc002123b22221100000000',
-        '0010002310003442310000bcb11214c000001000000000',
-        '00010013111000003510000012cc4411b0000000000000',
-        '0000110110200000375444455dc541bb0000000000000c',
-        '000000100210101037555665cc43bbbb11101b000000bd',
-        '000001111001101126555555c45b2ccb0000bb000000bd',
-        '0010000011000102166564454543ccb0010000b10000bd',
-        '100100001111110126754365553cc2201100b00122100b',
-        '0110a0011111100013310466544cb34210000122100000',
-        '000111111111111102203665554c343100012210000000',
-        'c00000111111110101312012244c433100132001010000',
-        'c00001111bbb1111112114545433332002330001110000',
-        'c01bb1111111111111021001333331004312001111110b',
-        '00bc1cc112222121000023665543101432210011121100',
-        '00bc11b112223310000024454420004332210012210010',
-        '01bc111122331000000002122100144332200121000000',
-        '0001111224211000000000010001433200100110000000',
-        '011111b25211100000000002001433100010010000001b',
-        '000111c223211010000000011114310000100000012221',
-        '001111b120311010000100002104200000bb0000211001',
-        '00bb11b120031100021000003224000000b00001001122',
-        '01cc11b11101210131100000422300000bcb0010122323',
-        '00cc11b111001233121000114231000000b00012222321',
-        '0bdd101111000223220001444541000100c00122332113',
-    ),
-    'etch': (
-        '0000000000000000000000000000000000000000000000000000000000',
-        '0000000000000000000000011000341112200000000000000000000000',
-        '0000000000000000000003333555424543100000000000000000000000',
-        '00000000000000000000441365543553211211000a0000000000000000',
-        '0000000000000000024465566423343211212321100000000000000000',
-        '0000000000001000365566763011120023233333c21000000000000000',
-        '0000000000032000655267741023555555554c21000000000000000000',
-        '000000000044000053316664026666666645432b0000011bbb0b000000',
-        '000000000065136776425454356664234332b000000011110000000000',
-        '000000000346567776653333566666510113344ccbbbbbcc0000000000',
-        '0000000014135533356431255311366411043d5d44333bbbbb11100000',
-        '0000000003424554214313663110046420012212110000000000000000',
-        '000000000125777653222752000003631023110000010000000000000b',
-        '00000000565643454311562113321442023432220002bbb00000000000',
-        '000000036342111122116521431345201245665c344bcccbbbbb000bb0',
-        '000000324122000367644421302331112245665c2111bb000000000bbb',
-        '0000032132144357765434312122565346553222200100000000000000',
-        '0000054012676666533321232235433354321112cc4c3ccddccb000000',
-        '0000045555644553220121112554b100100001223443cccccb00000000',
-        '0000003335211453111013354564bb2210000000000000000000000000',
-        '000000156434353100112556cc64cc33300000b00b00b0000000000000',
-        '000000564224421000125666cc6ccc4330101121111000100000000000',
-        '000003641001100001445566dcccc54c20113c32112000000000000000',
-        '000004531011000012555566ccdc555400122211000b13cddcdcb00000',
-        '00000554113000011345567ddc577662b11010010002243cccc0000000',
-        '00000343442100012446666dc67764100100bb0300001b000000000000',
-        '0000002211110001455656cc66631000000bb132124332100000b00000',
-        '0000000004211002466556c55400bcbb001111211155ccc1b000000000',
-        '0100000034310003546444331000cdc000211331122221100000000000',
-        '0010000033100003454232000000bcbb112134c0000001000000001000',
-        '000110002310100011001430000000b02bcc5320000000000000000000',
-        '00001100022111000000166311122223cdc54201b01000000000000000',
-        '0000001100002100001017655555556cd4541bbc000000b000000000bd',
-        '0000000110012101001016655556655c443bbbcc2011011b00000000cd',
-        '0000001111100011002115656555554c45bb3ccb00100b0b0000bb00cd',
-        '0000001001110000001213765544455c44b4ccc0001000011b000000cd',
-        '00010010000110101102237667645454533ccb300110000001100000cd',
-        '11000000011111111001247653236555533c12301100b0b0012221000b',
-        '001100b001111111000013321025666544cc3432200010113210000000',
-        '000110b0111111111b0102210156665554cc44320b0b01231000000b00',
-        'd000000111011111110100331332232344c34331000023210000000000',
-        'd000000111bbbb11101111120002445433343331000332000110100000',
-        'd0000001111bbbb1111111111134334443333310014321001111110000',
-        'd00bb1b1111b11b11111210021000123333321002521200011111110bb',
-        'b00bb1bdb11b1221112200000213555544320002431220001111111100',
-        '000cc11cb1122222231000000245565543200034332220001122211100',
-        '000cc11111122b23210000000043334321000253331110011221000000',
-        '001cc11111223431100000000012111100004433322210012200000000',
-        '0001101112234211100000000000010000043332100110021000000000',
-        '0111101122432111100000000000021000333310000100110000000000',
-        '0010111cb2343111001000000000021111533100000100100000012222',
-        '0001b12cb2213211011000000000012101432000000000000001222211',
-        '0000111b2121131101100001100000321043000000bcc0000021110011',
-        '001bb11bb2210131000001210000002221420000000bb0000110011222',
-        '001cc11cb212002210002311000000231241000000bbb0001001222222',
-        '010cb01111111002211421210000003313200000000bb0010122223222',
-        '10bdc11b11111000214212100001134224100000000cb0001332323212',
-        '0bcddb1101102000121312100012544564100012000c00022323320033',
-    ),
-    'header': (
-        '000000000000000000',
-        '000002066515520000',
-        '000052475878441000',
-        '000184878465373bb0',
-        '00342675586763bb00',
-        '002658576444864bb0',
-        '00775563454522cc00',
-        '048467348553720b00',
-        '0562237998366ccb00',
-        '016448773b05210000',
-        '003622621c4d520000',
-        '0034237898dd600000',
-        '000203888d87200000',
-        '000001359895000000',
-        '000000345883000000',
-        '000000357830000000',
-        '000000155300000000',
-        '000000000000000000',
-    ),
-}
-def portrait(name):
-    palette = '161616 353644 535365 777486 9e94a0 bcaeaf d9c6bf ebdbcf f9e9da fff4e1 802032 bd2335 f43037 ff644c'.split()
-    colors = [';'.join(map(str,bytes.fromhex(c))) for c in palette]
-    rows = portraits[name]
-    for top,bottom in zip(rows[::2],rows[1::2]):
-        line,prev = [],None
-        for a,b in zip(top,bottom):
-            x,y = int(a,16),int(b,16)
-            if name=='etch':
-                n=max(x,y)
-                char=' .:-=+*#%@'[(x+y)//2] if n<10 else '#'
-                fg,bg=(8 if 0<n<10 else n),0
-            else:
-                char,fg,bg=('▀',x,y) if x else (('▄',y,0) if y else (' ',0,0))
-            if (fg,bg)!=prev:
-                line.append('\033[0'+(';38;2;'+colors[fg] if fg else '')+(';48;2;'+colors[bg] if bg else '')+'m')
-                prev=fg,bg
-            line.append(char)
-        yield ''.join(line)+'\033[0m'
-
-if sys.stdout.isatty() and 'NO_COLOR' not in os.environ and os.getenv('TERM')!='dumb':
-    for i,line in enumerate(portrait('header')):
-        label={2:'A R E S',4:'Ubuntu Desktop',5:args.identity}.get(i,'')
-        print(line,' ',label)
+import runpy
+if not startup.with_name('branding.py').is_file():
+    sys.exit('Keep the startup directory next to style-ubuntu.sh in the Ares checkout.')
+branding=runpy.run_path(str(startup.with_name('branding.py')))
+portrait=branding['portrait']
+branding['banner']('Desktop preview' if args.preview else 'Desktop  /  '+args.identity)
+stages=[] if args.desktop_only else ['Applications and shell','Obsidian and vault']
+stages+=['GNOME and Fastfetch','Wallpaper and fonts']
+if not args.skip_startup and not args.desktop_only:
+    stages.append('Boot and sign-in')
+stages.append('Desktop preferences')
+stage_list=iter(enumerate(stages,1))
+def stage():
+    index,title=next(stage_list)
+    print(f'\n[{index}/{len(stages)}]  {title}',flush=True)
 
 def attempt(label,fn):
     if args.preview:
@@ -712,6 +538,7 @@ def obsidian_running():
             continue
     return False
 
+if not args.desktop_only: stage()
 if args.desktop_only:
     print('Skipping app, login shell and vault setup.')
 elif args.preview:
@@ -720,7 +547,8 @@ elif args.preview:
     print('and install missing Zinit, completions, fzf-tab, autosuggestions and syntax highlighting from your lockfile.')
     print('Would set your Ubuntu account login shell to Zsh if needed after configuring the shell.')
     print('Would link Linux Ghostty, tmux and shared Neovim configs from zattyt/dotfiles, set the XDG terminal,')
-    print('and apply Ayu Dark and personal-design snippets to',vault)
+    stage()
+    print('Would apply Ayu Dark and personal-design snippets to',vault)
 else:
     if obsidian_running():
         sys.exit('Close Obsidian before applying settings.')
@@ -729,6 +557,7 @@ else:
     attempt('Personal dotfiles and default terminal',apply_dots)
     attempt('Starship and Zsh navigation dependencies',shell_packages)
     attempt('Zsh, Starship and pinned plugins',shell_profile)
+    stage()
     attempt('Obsidian',obsidian)
     vault.mkdir(parents=True,exist_ok=True)
     attempt('Obsidian appearance',design_files)
@@ -832,7 +661,9 @@ export class AresBrowser {
         this.settings=extension.keys;
         this.panel=new PanelMenu.Button(0,'Ares applications');
         const logo=stack(false,{style:'spacing: 6px;'});
-        push(logo,this.icon('train',18),label('Ares'));
+        const file=extension.dir.get_child('medallion.png');
+        const mark=new St.Icon({gicon:new Gio.FileIcon({file}),icon_size:22,y_align:middle});
+        push(logo,mark,label('Ares'));
         this.panel.add_child(logo);
         this.popup=this.panel.menu;
         this.popup.actor.add_style_class_name('ares-popup');
@@ -1413,6 +1244,7 @@ def install_desktop():
         run('glib-compile-schemas','--strict',tmp)
         for f in (filename,'gschemas.compiled'):write(root/'schemas'/f,(Path(tmp)/f).read_bytes())
     write(root/'extension.js',EXT_CODE)
+    write(root/'medallion.png',startup.with_name('medallion.png').read_bytes())
     write(root/'applications.js',MENU_JS)
     for name,svg in PHOSPHOR.items():
         write(root/'phosphor'/(name+'-symbolic.svg'),svg)
@@ -1443,6 +1275,7 @@ def install_desktop():
     if shell.get_boolean('disable-user-extensions'):
         print('User extensions are globally disabled. Enable them in Extensions when ready.')
     print('Sign out and back in to load the desktop extension. Super+A browses applications. Super+/ opens search.')
+stage()
 print('Ares desktop identity:',args.identity,' |  Fastfetch:',args.logo,' |  Window gap:',args.gap)
 if args.identity=='last-train':
     print('Last Train: 1px coral outlines on the GNOME dock and floating Ghostty windows.')
@@ -1500,6 +1333,7 @@ def collection():
         print('Ares wallpapers registered:',len(catalog))
 
 
+stage()
 if args.preview: print('Would add all five Ares wallpapers to Settings → Appearance and prefer Papirus Dark.')
 else: attempt('GNOME wallpaper collection',collection)
 rel=scenes[args.scene or signature]
@@ -1571,6 +1405,7 @@ else:
 # GNOME 50 blurs the desktop background behind its built-in lock clock.
 if path: print('Lock screen follows the desktop with GNOME blur and clock.')
 if not args.skip_startup and not args.desktop_only:
+    stage()
     if args.preview:
         print('Would install Ares Plymouth, GDM background and account avatar and rebuild boot images.')
     elif startup.is_file():
@@ -1578,6 +1413,7 @@ if not args.skip_startup and not args.desktop_only:
     else:
         print('Startup assets missing. Run from the full ares-quickstart checkout.',file=sys.stderr)
         errors.append('startup files')
+stage()
 if args.preview:
     print('Preview only.',len(plan),'changes.')
     sys.exit(0)

@@ -2,8 +2,8 @@
 set -euo pipefail
 
 LOCAL_BIN="$HOME/.local/bin"
-log()  { printf "\n\033[1;34m[+]\033[0m %s\n" "$1"; }
-warn() { printf "\033[1;33m[!]\033[0m %s\n" "$1"; }
+log()  { printf "[+] %s\n" "$1"; }
+warn() { printf "[!] %s\n" "$1"; }
 apt_update_once() {
   if [[ -z "${APT_UPDATED:-}" ]]; then
     log "Updating apt package index..."
@@ -219,8 +219,18 @@ for arg in "$@"; do
     *) echo "Unsupported option: $arg" >&2; exit 2 ;;
   esac
 done
-if [[ $# -eq 0 ]]; then echo "Usage: $0 [--base] [--dotfiles] [--all] [--keep-hostname]"; exit 0; fi
+if ! $base && ! $dotfiles; then echo "Usage: $0 [--base] [--dotfiles] [--all] [--keep-hostname]"; exit 0; fi
 mkdir -p "$LOCAL_BIN" "$HOME/.local/share/fonts" "$HOME/go/bin"
 export PATH="$LOCAL_BIN:$HOME/go/bin:$HOME/.cargo/bin:/opt/nvim/bin:$PATH"
-if $base; then install_base; fi
-if $dotfiles; then install_dotfiles; fi
+art="$(dirname -- "${BASH_SOURCE[0]}")/startup/branding.py"
+if [[ -t 1 && -f $art && -x /usr/bin/python3 ]]; then /usr/bin/python3 "$art"; fi
+total=1
+if $base && $dotfiles; then total=2; fi
+if $base; then
+  printf '\n[1/%d]  Ubuntu packages and VM integration\n' "$total"
+  install_base
+fi
+if $dotfiles; then
+  printf '\n[%d/%d]  Workstation and dotfiles\n' "$total" "$total"
+  install_dotfiles
+fi

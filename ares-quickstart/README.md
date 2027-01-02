@@ -87,11 +87,12 @@ Sign out and back in to reload the extension. Use Super + / for the launcher and
 
 ### Fastfetch artwork
 
-The Fallen God portrait is independent of the wallpaper. The styling script embeds the artwork and displays a small Ares header in interactive terminals. Set `NO_COLOR=1` to skip the header.
+The Fallen God portrait is independent of the wallpaper. Keep the startup directory beside both scripts. They share a compact Fractured Portrait header in interactive terminals and number the setup stages for the selected options. Set `NO_COLOR=1` to skip the header.
 
 | Option | Artwork | Size in cells |
 | --- | --- | --- |
-| `--logo marble` | Default shaded portrait | 46 × 23 |
+| `--logo fracture` | Fractured Portrait (default) | 48 × 24 |
+| `--logo marble` | Original shaded portrait | 46 × 23 |
 | `--logo compact` | Simplified icon for split panes | 32 × 16 |
 | `--logo etch` | Colored ASCII portrait | 58 × 29 |
 | `--logo scene` | Original scene from the selected desktop preset | Varies |
@@ -100,7 +101,7 @@ Pass the option to `style-ubuntu.sh` during setup. The script reapplies the desk
 
 ## Ares applications
 
-Click **Ares** in the top left or press **Super + A** to open the two-pane browser. Categories and counts come from visible desktop entries on this machine. A terminal app can appear under both Terminal and its primary category. Programs without desktop entries stay in the shell.
+Click the **Ares** Medallion in the top left or press **Super + A** to open the two-pane browser. Categories and counts come from visible desktop entries on this machine. A terminal app can appear under both Terminal and its primary category. Programs without desktop entries stay in the shell.
 
 | Action | Shortcut |
 | --- | --- |
