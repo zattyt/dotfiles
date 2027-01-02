@@ -4,7 +4,11 @@ These are **first-boot scripts for a fresh Ubuntu Desktop installation**. They s
 
 Target Ubuntu Desktop 26.04 LTS with GNOME Shell 50 on ARM64 or x86-64. Use the normal desktop account with sudo access and an internet connection. Close Obsidian before starting. If this is a VM, take a clean snapshot first.
 
-## First boot
+## First boot for the Ares desktop
+
+Run the following steps in order from a GNOME terminal as your regular user. Let each script request sudo when needed. Stop if a step fails.
+
+### 1. Prepare the checkout
 
 Keep the dotfiles checkout in a permanent location. The installer links configuration files into it. The private personal-design submodule supplies the wallpaper and Obsidian snippets, so Git needs access to both repositories.
 
@@ -18,19 +22,37 @@ cd ~/dotfiles
 git submodule update --init -- personal-design
 ```
 
-Run these commands in a terminal inside the GNOME session. Run each script as yourself and let it request sudo when needed. Stop if a step reports a failure.
+### 2. Install the workstation
+
+From the repository root, run the following commands in the same terminal. The `--all` option runs the workstation's base and dotfiles steps once each.
 
 ```bash
 export DOTFILES_DIR="$PWD"
 export PERSONAL_DESIGN_DIR="$PWD/personal-design"
 bash ares-quickstart/install-ubuntu-workstation.sh --all
+```
+
+The workstation enables `docker.socket` and disables automatic startup of `docker.service`. It disables automatic startup of `containerd.service` only when that service was absent before installation. These settings take effect on reboot. Docker can still start when a client connects.
+
+### 3. Preview the desktop settings
+
+```bash
 bash ares-quickstart/style-ubuntu.sh --preview
+```
+
+This preview makes no desktop changes. Step 2 has already installed the workstation packages.
+
+### 4. Apply the desktop settings
+
+```bash
 bash ares-quickstart/style-ubuntu.sh
 ```
 
-The preview covers only the styling script. The workstation step has already installed packages at that point. Use the styling script for the Ubuntu configuration step even if the workstation script mentions the root setup script.
+The styling script sets up Files, Olympus and the startup artwork automatically. The helpers in the subdirectories do not need a separate first-boot run.
 
-**Reboot the guest after first boot.** Open Ghostty and launch Neovim online once to initialize its plugins. Check that Obsidian opens `~/Documents/localVault`.
+### 5. Reboot and verify
+
+Reboot the guest and sign in. Olympus should open once. Launch Neovim from Ghostty while online to initialize plugins, then confirm Obsidian opens `~/Documents/localVault`.
 
 ## What changes
 
