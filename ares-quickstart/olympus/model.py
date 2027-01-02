@@ -149,6 +149,11 @@ def changes(p, keys):
     if "autohide" in keys:
         pref(dock, "dock-fixed", not p["autohide"])
         pref(dock, "autohide", p["autohide"])
+        if p["autohide"]:
+            dock_spec = settings("org.gnome." + dock).props.settings_schema
+            for key in ("require-pressure-to-show", "manualhide"):
+                if dock_spec.has_key(key):
+                    pref(dock, key, False)
     if keys & {"panel", "meters", "timestamps", "tile", "gap", "accent", "border"}:
         identity = json.loads((EXT / "identity.json").read_text())
         identity.update(

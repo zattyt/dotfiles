@@ -39,6 +39,7 @@ Super + E                  Files
 Super + T                  Automatic tiling on/off (starts off)
 Super + Shift + Space      Float and center window / return to tiling
 Super + F                  Fullscreen
+Alt + Shift + Q / Alt + F4 Close active guest window (no Mac Command + Q)
 Super + Alt + H/J/K/L      Focus left / down / up / right
 Add Shift                  Swap with neighbor or snap to that edge
 Super + Alt + 1..5         Terminal / Browser / Notes / Workspace / Scratch
@@ -167,7 +168,7 @@ def install_font(name):
     dest=data/'fonts'/'LastTrain'/name
     files={}
     if name=='GoMono Nerd Font Mono':
-        b=fetch('https://github.com/ryanoasis/nerd-fonts/releases/latest/download/GoMono.zip')
+        b=fetch('https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Go-Mono.zip')
         with zipfile.ZipFile(io.BytesIO(b)) as z:
             for f in z.infolist():
                 base=Path(f.filename).name
@@ -483,7 +484,7 @@ def apply_dots():
 def obsidian():
     if shutil.which('obsidian'): return
     if not have_flat():
-        run('flatpak','remote-add','--user','--if-not-exists','flathub','https://flathub.org/repo/flathub.flatpakrepo')
+        run('flatpak','remote-add','--user','--if-not-exists','flathub','https://dl.flathub.org/repo/flathub.flatpakrepo')
         run('flatpak','install','--user','-y','flathub',app_id)
     if not have_flat(): raise RuntimeError('Obsidian installation not detected')
 
@@ -1376,13 +1377,22 @@ for device in ('mouse','touchpad'):
     if direction!='keep':
         group('org.gnome.desktop.peripherals.'+device,{'natural-scroll':direction=='natural'})
 group(dock,{'dock-position':'LEFT','extend-height':False,'dock-fixed':False,
-            'autohide':True,'intellihide':False,'dash-max-icon-size':36,
+            'autohide':True,'intellihide':False,'require-pressure-to-show':False,'manualhide':False,'dash-max-icon-size':36,
             'show-trash':False,'show-mounts':False,'background-color':base,'custom-background-color':True,'transparency-mode':'FIXED','background-opacity':0.91,'show-apps-at-top':True})
 group('org.gnome.shell.extensions.ding',{'show-home':False,'show-trash':False,
                                         'show-volumes':False,'show-network-volumes':False})
 group('org.gnome.mutter',{'center-new-windows':True,'dynamic-workspaces':False,'edge-tiling':True})
 group('org.gnome.desktop.wm.preferences',{'num-workspaces':5,'workspace-names':['Terminal','Browser','Notes','Workspace','Scratch'],'button-layout':'appmenu:minimize,maximize,close'})
 
+# Native GNOME close binding works for both tiled and floating windows.
+# Avoid Super+Q because macOS intercepts Command+Q in UTM.
+wm_keys='org.gnome.desktop.wm.keybindings'
+wm=settings(wm_keys)
+if wm and wm.props.settings_schema.has_key('close'):
+    old=wm.get_strv('close')
+    close_keys=[key for key in old if key.lower()!='<super>q']
+    close_keys=list(dict.fromkeys([*close_keys,'<Alt>F4','<Alt><Shift>q']))
+    group(wm_keys,{'close':close_keys})
 group('org.gnome.desktop.screensaver',{'picture-uri':path.as_uri()} if path else {})
 if path:
     uri=path.as_uri()

@@ -59,6 +59,7 @@ KEYS = [
     ("Toggle tiling", "Super + T"),
     ("Float window", "Super + Shift + Space"),
     ("Fullscreen", "Super + F"),
+    ("Close window", "Alt + Shift + Q / Alt + F4"),
     ("Focus neighbor", "Super + Alt + H/J/K/L"),
     ("Move window", "Super + Alt + Shift + H/J/K/L"),
     ("Workspace", "Super + Alt + 1–5"),

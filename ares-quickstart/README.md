@@ -75,6 +75,42 @@ bash ares-quickstart/install_packages.sh --all
 
 Run this after the workstation installer. It installs the remaining packages and Firefox customization without repeating the shared runtime, compiler, CLI or dotfiles installation. Use `--help` to see the individual profiles if you only want a subset. The old `--dotfiles` option is a no-op; that work belongs to Step 2. Docker's boot policy remains under the workstation script's control. Docker may start when requested during installation.
 
+Full runs checkpoint each stage in `~/.local/state/ares/lab-next-stage` (or `$XDG_STATE_HOME`). After an interrupted full run, use:
+
+```bash
+bash ares-quickstart/install_packages.sh --resume
+```
+
+For an installation interrupted before checkpointing was introduced, choose the first unfinished stage explicitly. For example, if the core OSCP packages were installed but the Ruby gem step failed:
+
+```bash
+bash ares-quickstart/install_packages.sh --resume-from oscp-ruby --plan
+bash ares-quickstart/install_packages.sh --resume-from oscp-ruby
+```
+
+This skips the earlier stages and continues through the remaining ones. A future failure records the current stage; retry it with `--resume`. The failed stage itself may repeat work. Independent profiles such as `--desktop-apps` or `--browser` do not change a saved full-run checkpoint.
+
+For existing installations that already have the legacy BloodHound.py collector, migrate without resetting the checkpoint:
+
+```bash
+pipx install bloodhound-ce
+pipx uninstall bloodhound
+```
+
+Fresh installations use `bloodhound-ce-python`, the collector for BloodHound CE.
+
+The BloodHound CE desktop entry appears in **Ares > System** (or search for BloodHound CE). Clicking it starts the existing Compose stack, waits for the local web interface and opens Firefox at `http://127.0.0.1:8080`. It does not change Docker startup policy. The containers keep running after Firefox closes; use `bhce down` to stop them and `bhce pass` to retrieve the initial password. For an existing installation, register the launcher alone without reinstalling packages or starting containers:
+
+```bash
+bash ares-quickstart/bloodhound/install-launcher.sh
+```
+
+If the entry does not appear immediately, reopen the Ares menu or sign out and back in. Launcher errors are recorded in `${XDG_STATE_HOME:-$HOME/.local/state}/ares/bloodhound-launch.log`.
+
+Architecture-specific exception: Donut's upstream native build links an x86-64 library, so the installer skips it on arm64 and Ares Doctor reports it as not applicable. This does not affect the amd64 installation.
+
+Install only the new desktop packages with `bash ares-quickstart/install_packages.sh --desktop-apps`. This includes Tree-sitter CLI 0.26.1+ and native 1Password.
+
 ### 4. Preview the desktop settings
 
 ```bash
@@ -93,7 +129,33 @@ The styling script sets up Files, Olympus and the startup artwork automatically.
 
 ### 6. Reboot and verify
 
-Reboot the guest and sign in. Olympus should open once. Launch Neovim from Ghostty while online to initialize plugins, then confirm Obsidian opens `~/Documents/localVault`.
+Reboot the guest and sign in. Olympus should open once. Launch Neovim from Ghostty while online to initialize plugins, then confirm Obsidian opens `~/Documents/localVault`. Ubuntu tmux 3.6 uses a temporary Yazi window instead of a floating pane; the shared config retains floating panes on tmux 3.7+. The package installer installs Tree-sitter CLI 0.26.1 or newer, plus native 1Password (signed APT repository on AMD64; vendor-signed tarball on ARM64). ARM64 tarball installs do not receive APT-managed updates. Sign in manually after setup. The Ares Firefox homepage is installed under `~/Documents/Ares/Firefox/home.html` to allow access from the confined Firefox Snap.
+
+Run the read-only post-install audit from the repository root, as your normal desktop user:
+
+```bash
+bash ares-quickstart/ares-doctor.sh
+```
+
+The doctor checks the workstation packages and PATH, dotfile links and shell plugin revisions, login shell and Docker socket policy, Obsidian vault registration, GNOME assets and preferences, startup theme, Olympus, and lab package/file presence. It supports both ARM64 and AMD64. It does not install, repair, download, start applications, contact Docker, or require sudo. A missing required check produces `FAIL` and exit status 1; `WARN` indicates a default preference, optional dependency, or session discrepancy; `SKIP` indicates a manual or non-applicable check. Exit status 0 means no required checks failed, not that all apps have been functionally tested. Run from a GNOME terminal after reboot for the live desktop checks. Check boot/login rendering, window management, and first-time Neovim plugin initialization manually.
+
+## Firefox homepage and bookmarks
+
+The local Ares dashboard has six resource categories, an offline link search (press `/` to focus), and an optional Last Train banner from the personal-design checkout. Edit [homepage/resources.json](homepage/resources.json) to curate its links and icon-only toolbar; the full named collection, excluding the toolbar's quick-access URLs, goes into the regular bookmarks menu. Legacy Kali bookmarks also go into the menu. Firefox may show generic icons until the corresponding sites have been visited.
+
+On a fresh install, `--all` creates this configuration. For an existing browser that already has the earlier policy-generated bookmarks, Firefox matches them by URL and won't relocate them merely because the policy has changed. Run:
+
+```bash
+bash ares-quickstart/install_packages.sh --reset-browser-bookmarks
+```
+
+The reset asks for confirmation. Before confirming, move any manually added bookmarks out of old policy-created folders (or export a bookmark backup), because Firefox may remove those folders. It does not edit profile files directly. Fully quit and reopen Firefox once, then run:
+
+```bash
+bash ares-quickstart/install_packages.sh --browser
+```
+
+Restart Firefox once more. The toolbar shows eight unnamed quick links, and the menu contains the named categories. The new page keeps the same 54 resources as the original Xen dashboard; CyberChef uses its public website rather than Xen's lab-specific local file.
 
 ## What changes
 
@@ -102,10 +164,38 @@ Reboot the guest and sign in. Olympus should open once. Launch Neovim from Ghost
 | [bootstrap.sh](bootstrap.sh) | Downloadable entry point; prepares the permanent checkout, authenticates for the private submodule when needed, and launches setup. |
 | [setup.sh](setup.sh) | First-boot entry point; runs the three installers in order and stops on failure. |
 | [install-ubuntu-workstation.sh](install-ubuntu-workstation.sh) | `--base` installs compilers, runtimes and Docker. `--dotfiles` installs command-line dependencies and fonts. `--all` runs both in order. |
-| [install_packages.sh](install_packages.sh) | Installs additional lab packages and Firefox customization. Requires the workstation setup first. Does not change Docker's startup policy. |
+| [install_packages.sh](install_packages.sh) | Installs additional lab packages, desktop applications and Firefox customization; supports checkpointed resume. Requires the workstation setup first. Does not change Docker's startup policy. |
+| [ares-doctor.sh](ares-doctor.sh) | Read-only post-install verification and diagnostic summary. Does not install or change settings. |
 | [style-ubuntu.sh](style-ubuntu.sh) | Installs desktop dependencies, links personal configs, sets Ghostty as the terminal and Zsh as the login shell, installs pinned shell plugins, and configures the local Obsidian vault. Applies dark mode, Fastfetch artwork, wallpaper, a GNOME launcher and window tiling. |
 
 The base step adds your account to the Docker group, which grants root-level access. The scripts download third-party releases and run upstream installers. Review them before running, especially on an existing machine. Replaced user configuration files may be moved under `~/.local/state/last-train/backups/`.
+
+## Kali-compatible wordlists
+
+The lab installer populates `/usr/share/wordlists` with RockYou (both compressed and decompressed), SecLists, DirB, DirBuster, DNSMap, FastTrack and Fern's bundled wordlist. It also recreates Kali-style links for Nmap, John, Metasploit, SQLMap and other tool-specific lists when the corresponding files exist. Missing optional tool data is not installed as a binary package.
+
+Install or refresh missing wordlists independently from the repository root:
+
+```bash
+bash ares-quickstart/wordlists/install.sh
+```
+
+The helper copies wordlist data from the official Kali packaging sources and preserves existing custom lists. It does not add Kali APT repositories or run package maintainer scripts.
+
+## Optional wireless source builds
+
+The wireless package profile installs Kismet from its signed official Ubuntu 26.04 release repository and uses `iw` rather than legacy `wireless-tools`. Kismet may ask about capture privileges during installation.
+
+Asleap and hostapd-wpe are not in the Ubuntu archive. These separate native package builders use pinned packaging source tags in a disposable Ubuntu 26.04 Docker container. They build for your existing guest architecture, leave development dependencies inside the container, and do not add Kali APT repositories.
+
+To build and install the packages locally, run these from the repository root after the workstation setup:
+
+```bash
+bash ares-quickstart/wireless/build-asleap.sh --install
+bash ares-quickstart/wireless/build-hostapd-wpe.sh --install
+```
+
+Omit `--install` to build only. Package artifacts and logs are retained under `~/.local/state/ares/wireless-builds/` (or the configured XDG state directory). The hostapd-wpe build includes a separately packaged legacy SSL runtime dependency and does not replace Ubuntu's system OpenSSL. Review and use these packages only in the isolated lab VM. The build wrappers are opt-in and not yet tested on a live VM.
 
 ## Olympus
 
@@ -175,7 +265,7 @@ bash ares-quickstart/style-ubuntu.sh --desktop-only --identity last-train
 bash ares-quickstart/style-ubuntu.sh --shortcuts
 ```
 
-Sign out and back in to reload the extension. Use Super + / for the launcher and Super + T to toggle tiling.
+Sign out and back in to reload the extension. Use Super + / for the launcher and Super + T to toggle tiling. Close the focused window with **Alt + Shift + Q** or **Alt + F4**; Super + Q is avoided because macOS can intercept Command + Q and quit the entire VM application.
 
 ### Last Train panel
 

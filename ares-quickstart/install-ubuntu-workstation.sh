@@ -16,6 +16,16 @@ gh_latest_tag() {
   curl -fsSL "https://api.github.com/repos/$1/releases/latest" | jq -r '.tag_name'
 }
 
+# Upstream release filenames can change capitalization or punctuation.
+gh_latest_asset() {
+  curl -fsSL "https://api.github.com/repos/$1/releases/latest" |
+    jq -er --arg pattern "$2" --arg repo "$1" '
+      [.assets[] | select(.name | test($pattern; "i")) | .browser_download_url] |
+      if length == 1 then .[0]
+      else error("Expected one matching asset for " + $repo + ": " + $pattern)
+      end'
+}
+
 # The caller runs in the guest. Never install host virtualization software.
 guest_integration() {
   local vm pkg
@@ -97,7 +107,7 @@ install_base() {
   sudo apt-get install -y \
     git curl wget zsh tmux jq ca-certificates gnupg lsb-release \
     openssh-client rlwrap \
-    wl-clipboard xdg-utils unzip p7zip-full \
+    wl-clipboard xdg-utils unzip 7zip \
     python3 python3-pip python3-venv pipx golang ruby-full nodejs npm default-jdk \
     docker.io docker-compose-v2 \
     build-essential "${multilib[@]}" mingw-w64 nasm gdb cmake libgtest-dev shellcheck
@@ -166,9 +176,10 @@ install_dotfiles() {
   fi
 
   if ! command -v lazygit &>/dev/null; then
-    LG_VER="$(gh_latest_tag jesseduffield/lazygit | sed 's/^v//')"
-    curl -fsSL "https://github.com/jesseduffield/lazygit/releases/download/v${LG_VER}/lazygit_${LG_VER}_Linux_${release_arch}.tar.gz" \
-      | tar -xz -C "$LOCAL_BIN" lazygit
+    local lazygit_url
+    log "Installing LazyGit ($release_arch)..."
+    lazygit_url="$(gh_latest_asset jesseduffield/lazygit "^lazygit_[^/]+_linux_${release_arch}[.]tar[.]gz$")"
+    curl -fsSL "$lazygit_url" | tar -xz -C "$LOCAL_BIN" lazygit
   fi
 
   if ! command -v delta &>/dev/null; then
@@ -193,13 +204,21 @@ install_dotfiles() {
   fi
   cargo binstall -y yazi-fm yazi-cli difftastic du-dust navi tealdeer ripgrep_all watchexec-cli
 
-  if [[ ! -d "$HOME/.local/share/fonts/GoMono" ]]; then
-    mkdir -p "$HOME/.local/share/fonts/GoMono"
-    curl -fsSL https://github.com/ryanoasis/nerd-fonts/releases/latest/download/GoMono.zip \
-      -o /tmp/GoMono.zip
-    unzip -qo /tmp/GoMono.zip -d "$HOME/.local/share/fonts/GoMono"
+  local font_dir="$HOME/.local/share/fonts/GoMono"
+  if [[ ! -d "$font_dir" ]] || [[ -z "$(find "$font_dir" -type f -iname '*.ttf' -print -quit)" ]]; then
+    local font_url
+    log "Installing Go Mono Nerd Font..."
+    font_url="$(gh_latest_asset ryanoasis/nerd-fonts '^go-?mono[.]zip$')"
+    curl -fsSL "$font_url" -o /tmp/GoMono.zip
+    mkdir -p "$font_dir"
+    unzip -qo /tmp/GoMono.zip -d "$font_dir"
     rm -f /tmp/GoMono.zip
-    fc-cache -fv >/dev/null
+  fi
+
+  # Refresh just this font directory, including on retries after extraction.
+  if ! fc-cache -f "$font_dir" >/dev/null; then
+    warn "Fontconfig could not refresh the Go Mono cache. Check ownership and write access to ${XDG_CACHE_HOME:-$HOME/.cache}/fontconfig, then retry."
+    return 1
   fi
 
   warn "Next, run style-ubuntu.sh from the Ares quickstart directory."
